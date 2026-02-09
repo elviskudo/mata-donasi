@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Database PostgreSQL khusus Donasi
+  db:
+    image: postgres:15
+    container_name: donasi_db_container
+    restart: always
+    environment:
+      POSTGRES_USER: user_donasi
+      POSTGRES_PASSWORD: password_rahasia
+      POSTGRES_DB: mata_donasi_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - donasi_db_data:/var/lib/postgresql/data
+
+  # Backend (NestJS)
+  backend:
+    build:
+      context: ./backend-donasi
+    container_name: donasi_backend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: "postgresql://user_donasi:password_rahasia@db:5432/mata_donasi_db?schema=public"
+    volumes:
+      - ./backend-donasi:/app
+      - /app/node_modules
+      - ./donasi_uploads_storage:/mnt/uploads
+
+  # Frontend (Next.js) - Folder kerjaan kamu sekarang
+  frontend:
+    build:
+      context: ./donasi-app/
+    container_name: donasi_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./donasi-app:/app
+      - /app/node_modules
+
+volumes:
+  donasi_db_data:

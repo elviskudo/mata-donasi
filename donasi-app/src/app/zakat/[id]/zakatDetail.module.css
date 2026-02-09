@@ -1,0 +1,520 @@
+.main {
+    background-color: #fafafa;
+    padding: 0;
+}
+
+.breadcrumbSection {
+    padding: 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 80px;
+    background: #fafafa;
+    z-index: 90;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 768px) {
+    .breadcrumbSection {
+        top: 70px;
+        padding: 10px 0;
+    }
+}
+
+.backBtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #e0e0e0;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #10B981;
+    transition: all 0.2s;
+}
+
+.backBtn:hover {
+    background: #f9f9f9;
+    border-color: #10B981;
+}
+
+.tag {
+    padding: 8px 24px;
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #10B981;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.heroContent {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.heroImage {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+}
+
+.heroOverlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 30px 30px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 60%, transparent 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.mainTitle {
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    max-width: 100%;
+    color: #ffffff;
+}
+
+.heroSubtext {
+    font-size: 15px;
+    line-height: 1.5;
+    opacity: 1;
+    max-width: 100%;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 40px;
+    align-items: flex-start;
+}
+
+/* Left Content */
+.contentCard {
+    background: white;
+    padding: 40px;
+    border-radius: 16px;
+    border: 1px solid #eee;
+}
+
+.campaignName {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+}
+
+.price {
+    font-size: 24px;
+    font-weight: 800;
+    color: #10B981;
+    margin-bottom: 20px;
+}
+
+.targetText {
+    font-size: 14px;
+    color: #999;
+    font-weight: 400;
+}
+
+.progressBar {
+    height: 8px;
+    background: #f0f0f0;
+    border-radius: 99px;
+    margin-bottom: 25px;
+}
+
+.progressFill {
+    background: #10B981;
+    height: 100%;
+    border-radius: 99px;
+}
+
+.statsRow {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.actionButtons {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.iconBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #ef5350;
+    font-size: 12px;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.iconBtnShare {
+    color: #42a5f5;
+}
+
+/* Organizer Section */
+.organizerBox {
+    background: #f9f9f9;
+    padding: 24px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.orgInfo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.orgAvatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.orgName {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+}
+
+.orgStatus {
+    font-size: 12px;
+    color: #10B981;
+}
+
+.detailBtn {
+    padding: 10px 20px;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 25px;
+    gap: 30px;
+}
+
+.tab {
+    padding-bottom: 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+}
+
+.activeTab {
+    color: #10B981;
+    border-bottom-color: #10B981;
+}
+
+.storyTitle {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.storyContent {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #444;
+}
+
+/* Sidebar */
+.stickySidebar {
+    position: sticky;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-self: flex-start;
+}
+
+.donationSidebar {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    border: 1px solid #eee;
+}
+
+.sidebarTitle {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.amountGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.amountChip {
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.customInput {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.donateSubmitBtn {
+    width: 100%;
+    padding: 16px;
+    background: #10B981;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.shareSubmitBtn {
+    width: 100%;
+    padding: 14px;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1c4966;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.contactBox {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.contactBtn {
+    width: 100%;
+    padding: 10px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Donor List */
+.donorSection {
+    margin-top: 50px;
+}
+
+.donorList {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.donorItem {
+    display: flex;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f9f9f9;
+}
+
+.donorName {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.donorAmount {
+    font-size: 12px;
+    color: #10B981;
+    font-weight: 600;
+}
+
+/* Prayer Section */
+.prayerCard {
+    padding: 20px;
+    background: #fdfdfd;
+    border-radius: 12px;
+    border: 1px solid #f0f0f0;
+    margin-bottom: 25px;
+}
+
+/* Tablet & Mobile Responsiveness */
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .stickySidebar {
+        position: static;
+        order: 2;
+    }
+
+    .leftCol {
+        order: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .main {
+        padding-bottom: 0;
+    }
+
+    .heroImage {
+        height: 250px;
+    }
+
+    .mainTitle {
+        font-size: 24px;
+    }
+
+    .heroSubtext {
+        font-size: 13px;
+    }
+
+    .contentCard {
+        padding: 20px;
+    }
+
+    .campaignName {
+        font-size: 20px;
+    }
+
+    .price {
+        font-size: 18px;
+    }
+
+    .tabs {
+        gap: 15px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .donationSidebar {
+        display: none;
+    }
+
+    .tab {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .organizerBox {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+    }
+
+    .detailBtn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .amountGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .mobileFixedBar {
+        display: flex;
+        gap: 12px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 12px 20px;
+        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+        z-index: 2000;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .mobileShareBtn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px;
+        background: white;
+        border: 1.5px solid #00aeef;
+        border-radius: 12px;
+        color: #00aeef;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .mobileDonateBtn {
+        flex: 2;
+        padding: 14px;
+        background: #10B981;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+    }
+}
+
+.mobileFixedBar {
+    display: none;
+}

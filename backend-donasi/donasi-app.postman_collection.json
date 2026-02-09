@@ -1,0 +1,199 @@
+{
+    "info": {
+        "_postman_id": "7d9a3b2c-6e4f-4a0e-9d8b-1c5a9b8c7d6e",
+        "name": "Donasi App API",
+        "description": "Collection for testing Donasi App backend endpoints.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "General",
+            "item": [
+                {
+                    "name": "Health Check / Hello",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                ""
+                            ]
+                        },
+                        "description": "Basic hello world endpoint to check if the server is running."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Campaigns",
+            "item": [
+                {
+                    "name": "Get All Campaigns",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/campaigns",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "campaigns"
+                            ]
+                        },
+                        "description": "Retrieve all campaigns from the database."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Campaign by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/campaigns/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "campaigns",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "INSERT_CAMPAIGN_ID_HERE",
+                                    "description": "The UUID of the campaign"
+                                }
+                            ]
+                        },
+                        "description": "Retrieve a specific campaign by its unique ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Campaign (with Image)",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "title",
+                                    "value": "Bantu Pembangunan Masjid",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "description",
+                                    "value": "Masjid ini sedang dalam tahap renovasi dan membutuhkan bantuan dana untuk penyelesaian atap.",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "targetAmount",
+                                    "value": "100000000",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "category",
+                                    "value": "DONASI_UMUM",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "categoryDetail",
+                                    "value": "Infrastruktur",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "authorId",
+                                    "value": "dummy-author-id",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "deadline",
+                                    "value": "2026-12-31",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "file",
+                                    "description": "Image file for the campaign",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/campaigns",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "campaigns"
+                            ]
+                        },
+                        "description": "Create a new campaign. Uses multipart/form-data for image upload. Use 'dummy-author-id' if you don't have a user ID yet."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Uploaded Image",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/uploads/campaigns/:filename",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "uploads",
+                                "campaigns",
+                                ":filename"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "filename",
+                                    "value": "INSERT_FILENAME_HERE"
+                                }
+                            ]
+                        },
+                        "description": "Access uploaded campaign images."
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        },
+        {
+            "listen": "test",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3001",
+            "type": "string"
+        }
+    ]
+}

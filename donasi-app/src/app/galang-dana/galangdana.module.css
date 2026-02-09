@@ -1,0 +1,370 @@
+.main {
+    padding: 40px 0;
+    background-color: #FAFAFA;
+    min-height: 100vh;
+}
+
+.formContainer {
+    max-width: 800px;
+    margin: 40px auto;
+    background: white;
+    padding: 60px;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+    margin-bottom: 32px;
+}
+
+.stepTitle {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.stepDesc {
+    font-size: 14px;
+    color: #888;
+    text-align: left;
+    margin-bottom: 40px;
+    line-height: 1.5;
+}
+
+/* Progress Stepper */
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.stepDot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid #d1d5db;
+}
+
+.stepDotActive {
+    background: #f59e0b;
+    border-color: #f59e0b;
+}
+
+.stepLine {
+    height: 1px;
+    width: 60px;
+    background: #e0e0e0;
+}
+
+/* Chips */
+.chipGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.chip {
+    padding: 8px 16px;
+    background: #10B981;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.chip:hover {
+    opacity: 0.9;
+}
+
+.inputPrefix {
+    position: absolute;
+    left: 0;
+    font-weight: 500;
+    color: #333;
+}
+
+.inputSuffix {
+    position: absolute;
+    right: 28px;
+    font-weight: 500;
+    color: #333;
+}
+
+.inputWithPrefix {
+    padding-left: 40px !important;
+}
+
+.inputWithSuffix {
+    padding-right: 70px !important;
+}
+
+/* Step 1: Categories */
+.categoryGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.categoryCard {
+    padding: 24px;
+    border: 1.5px solid #eee;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+}
+
+.categoryCard:hover {
+    border-color: var(--primary);
+    background: #f0fffb;
+}
+
+.categoryCardActive {
+    border-color: var(--primary);
+    background: #f0fffb;
+}
+
+.categoryIcon {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.categoryLabel {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+}
+
+/* Form Groups */
+.innerSection {
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.sectionTitle {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 30px;
+}
+
+.formGroup {
+    margin-bottom: 24px;
+}
+
+.label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+    margin-bottom: 8px;
+}
+
+.input,
+.select {
+    width: 100%;
+    padding: 12px 16px 12px 0;
+    border: none;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+    color: #333;
+    outline: none;
+    background: transparent;
+    transition: border-color 0.2s;
+    appearance: none;
+}
+
+.selectWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.selectIcon {
+    position: absolute;
+    right: 0;
+    color: #666;
+    pointer-events: none;
+}
+
+.input:focus,
+.select:focus {
+    border-bottom-color: var(--primary);
+}
+
+.textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    min-height: 150px;
+    resize: none;
+}
+
+.textarea:focus {
+    border-color: var(--primary);
+}
+
+/* Upload Area */
+.uploadArea {
+    border: 2px dashed #ddd;
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.uploadArea:hover {
+    border-color: var(--primary);
+    background: #f9f9f9;
+}
+
+.uploadIcon {
+    color: #999;
+    margin-bottom: 12px;
+}
+
+.uploadText {
+    font-size: 14px;
+    color: #666;
+}
+
+/* Navigation Buttons */
+.actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 40px;
+}
+
+.btnNext {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 32px;
+    background: transparent;
+    color: #10B981;
+    border: 1.5px solid #10B981;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 140px;
+}
+
+.btnNext:hover {
+    background: #10B981;
+    color: white;
+}
+
+.uploadPlaceholder {
+    width: 200px;
+    height: 120px;
+    background: #f8f9fa;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.uploadIconLarge {
+    width: 60px;
+    height: 60px;
+    color: #dee2e6;
+}
+
+.note {
+    font-size: 11px;
+    color: #adb5bd;
+    margin: 8px 0;
+}
+
+.btnAction {
+    width: 100%;
+    padding: 14px;
+    background: #10B981;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.dropzone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    margin-top: 12px;
+}
+
+.dropzoneText {
+    font-size: 14px;
+    color: #495057;
+}
+
+.miniBtn {
+    padding: 6px 20px;
+    background: #10B981;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.phoneInputWrapper {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding: 8px 0;
+    margin-top: 10px;
+}
+
+.phonePrefix {
+    font-weight: 500;
+    color: #333;
+    margin-right: 12px;
+}
+
+.phoneInput {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .formContainer {
+        padding: 24px;
+        border-radius: 0;
+        border: none;
+    }
+}

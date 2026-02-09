@@ -1,0 +1,244 @@
+.header {
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 80px;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    color: #10B981;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.searchBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.links {
+    display: flex;
+    gap: 40px;
+}
+
+.link {
+    font-weight: 700;
+    color: #1a1a1a;
+    transition: color 0.2s;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.link:hover {
+    color: #10B981;
+}
+
+.authBtn {
+    padding: 12px 48px;
+    border-radius: 12px;
+    border: 1.5px solid #1a1a1a;
+    background: white;
+    font-weight: 700;
+    font-size: 16px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.authBtn:hover {
+    background: #1a1a1a;
+    color: white;
+}
+
+.mobileMenuBtn {
+    display: none;
+}
+
+.mobileMenu {
+    display: none;
+}
+
+.searchContainer {
+    flex: 1;
+    max-width: 500px;
+    /* Adjust as needed */
+    margin: 0 2rem;
+    position: relative;
+}
+
+.searchInput {
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    font-size: 0.95rem;
+    color: #1e293b;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.searchInput:focus {
+    border-color: #3b82f6;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav {
+        height: 70px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .links,
+    .authBtn {
+        display: none;
+    }
+
+    .mobileMenuBtn {
+        display: block;
+        background: none;
+        border: none;
+        color: #1a1a1a;
+        cursor: pointer;
+    }
+
+    .mobileMenu {
+        display: block;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: white;
+        z-index: 99;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        padding: 40px 24px;
+    }
+
+    .mobileMenuVisible {
+        transform: translateX(0);
+    }
+
+    .mobileLinks {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .mobileLink {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1a1a1a;
+        text-decoration: none;
+    }
+
+    .mobileAuthBtn {
+        margin-top: 20px;
+        padding: 16px;
+        background: #10B981;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .mobileUser {
+        font-size: 18px;
+        font-weight: 700;
+        color: #10B981;
+        margin-bottom: -10px;
+    }
+}
+
+.walletBtn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ecfdf5;
+    border: 1px solid #d1fae5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #10B981;
+}
+
+.walletBtn:hover {
+    background: #10B981;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+}
+
+.userProfile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 99px;
+    border: 1px solid #e2e8f0;
+}
+
+.userName {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #334155;
+    font-size: 14px;
+}
+
+.logoutBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1px solid #e2e8f0;
+    color: #ef4444;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.logoutBtn:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+    transform: scale(1.05);
+}

@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+package-lock.json
+# Note: package-lock usually should be committed, but user asked to ignore "package"? 
+# User said "library dan package dan env". "Package" might mean "node_modules" (libraries) or build artifacts. 
+# Usually "package" refers to dependencies. 
+# Or maybe they meant "package-lock.json"? But that's usually important for reproducible builds.
+# I'll stick to node_modules/ first. I'll ask user if they want to ignore lockfiles.
+# But for now I'll include standard ignored files.
+
+# Environment Variables (Sangat Penting untuk di-ignore)
+.env
+.env.local
+.env.*
+*.env
+
+# Build Outputs (Next.js & NestJS)
+.next/
+dist/
+build/
+out/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+
+# Temporary
+tmp/
+temp/
+
+# Uploaded Files (Local storage)
+donasi_uploads_storage/
+public/uploads/

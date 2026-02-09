@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- USER MANAGEMENT ---
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  password      String
+  name          String
+  role          Role           @default(DONATUR)
+  donations     Donation[]
+  campaigns     Campaign[]     // Untuk Galang Dana yang dibuat user
+  createdAt     DateTime       @default(now())
+  walletBalance Decimal        @default(0)
+  transactions  WalletTransaction[]
+}
+
+model WalletTransaction {
+  id            String   @id @default(uuid())
+  amount        Decimal
+  type          TransactionType
+  description   String?
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  createdAt     DateTime @default(now())
+}
+
+enum TransactionType {
+  TOPUP
+  SPENDING
+}
+
+enum Role {
+  DONATUR
+  ADMIN
+  OWNER
+}
+
+// --- CAMPAIGN & GALANG DANA ---
+
+model Campaign {
+  id            String         @id @default(uuid())
+  title         String
+  description   String
+  category      CampaignType   // Bedain Zakat atau Donasi Biasa
+  targetAmount  Decimal
+  currentAmount Decimal        @default(0)
+  deadline      DateTime?
+  status        CampaignStatus @default(PENDING)
+  authorId      String
+  author        User           @relation(fields: [authorId], references: [id])
+  donations     Donation[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+  imageUrl      String?        // URL Gambar untuk card
+  categoryDetail String?       // Detail kategori (misal: Medis, Pendidikan, dll)
+  
+  // Hero Section Features
+  isFeatured    Boolean        @default(false)
+  isLive        Boolean        @default(false) // Status Live Report
+  liveEndDate   DateTime?      // Kapan live report berakhir (otomatis)
+  liveMediaUrl  String?        // URL untuk konten live report (dari localhost:5555)
+  updates       CampaignUpdate[]
+}
+
+model CampaignUpdate {
+  id           String   @id @default(uuid())
+  title        String
+  content      String
+  activityDate DateTime @default(now())
+  campaignId   String
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  videoUrl     String?  // Link video youtube/dkk related to this specific update
+}
+
+enum CampaignType {
+  DONASI_UMUM
+  ZAKAT
+  GALANG_DANA
+}
+
+enum CampaignStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  REJECTED
+}
+
+// --- TRANSAKSI DONASI ---
+
+model Donation {
+  id            String   @id @default(uuid())
+  amount        Decimal
+  paymentStatus String   @default("PENDING") // Misal: PENDING, SUCCESS, FAILED
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id])
+  createdAt     DateTime @default(now())
+}
+
+// --- TOOLS ---
+
+model ZakatCalculatorLog {
+  id            String   @id @default(uuid())
+  totalWealth   Decimal
+  zakatAmount   Decimal
+  zakatType     String   // Misal: Mal, Profesi, Fitrah
+  calculatedAt  DateTime @default(now())
+}

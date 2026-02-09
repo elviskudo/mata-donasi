@@ -1,0 +1,148 @@
+.footer {
+    padding: 80px 0;
+    margin-top: 50px;
+    background: white;
+    border-top: 1px solid #f0f0f0;
+}
+
+.mainWrapper {
+    display: flex;
+    gap: 60px;
+}
+
+.leftCol {
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: 800;
+    color: #10B981;
+    text-decoration: none;
+    margin-bottom: 8px;
+}
+
+.navVertical {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.navLink {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.navLink:hover {
+    color: #10B981;
+}
+
+.rightCol {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.infoGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.infoCol {
+    display: flex;
+    flex-direction: column;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.socials {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.socialIcon {
+    width: 44px;
+    height: 44px;
+    background: #f59e0b;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.socialIcon:hover {
+    transform: translateY(-2px);
+}
+
+.helpBox {
+    border: 1px solid #FFCC80;
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #f59e0b;
+    cursor: pointer;
+    margin-top: auto;
+}
+
+@media (max-width: 1024px) {
+    .footer {
+        padding: 60px 0;
+    }
+
+    .mainWrapper {
+        flex-direction: column;
+        gap: 40px;
+    }
+
+    .infoGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .leftCol {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .infoGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .logo {
+        font-size: 28px;
+    }
+
+    .navLink {
+        font-size: 18px;
+    }
+
+    .helpBox {
+        text-align: center;
+        margin-top: 30px;
+    }
+}

@@ -1,0 +1,150 @@
+.section {
+    text-align: left;
+    margin-bottom: 80px;
+    width: 100%;
+}
+
+.title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #1a1a1a;
+}
+
+.cardContainer {
+    display: flex;
+    background: #FAFAFA;
+    border: 1px solid #E0E0E0;
+    border-radius: 12px;
+    width: 100%;
+    height: 180px;
+    padding: 0;
+    align-items: center;
+    overflow: hidden;
+}
+
+.item {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background 0.2s;
+    cursor: pointer;
+    position: relative;
+}
+
+.item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 60px;
+    background: #E0E0E0;
+}
+
+.item:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.iconWrapper {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.categoryIcon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.label {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+@media (max-width: 991px) {
+    .cardContainer {
+        gap: 16px;
+    }
+
+    .item {
+        padding: 30px 15px;
+    }
+
+    .label {
+        font-size: 16px;
+    }
+
+    .iconWrapper {
+        width: 60px;
+        height: 60px;
+    }
+}
+
+@media (max-width: 768px) {
+    .section {
+        margin-bottom: 60px;
+    }
+
+    .cardContainer {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        background: none;
+        border: none;
+        height: auto;
+        overflow: visible;
+        border-radius: 0;
+    }
+
+    .item {
+        background: white;
+        border: 1px solid #f0f0f0;
+        border-radius: 16px;
+        padding: 24px 10px;
+        aspect-ratio: 1/1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .item:not(:last-child)::after {
+        display: none;
+    }
+
+    .iconWrapper {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 12px;
+    }
+
+    .label {
+        font-size: 12px;
+        text-align: center;
+    }
+}
+
+/* If user wants them to stack vertically on very small screens, 
+   but from the prompt it seems they want separate cards. 
+   Keeping 3 across since it's a menu selector */
+@media (max-width: 480px) {
+    .cardContainer {
+        gap: 8px;
+    }
+
+    .item {
+        padding: 16px 5px;
+    }
+
+    .label {
+        font-size: 11px;
+    }
+}

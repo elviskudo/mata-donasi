@@ -1,0 +1,244 @@
+.overlay {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: none;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 3000;
+        pointer-events: none;
+    }
+
+    .modal {
+        pointer-events: auto;
+        background: white;
+        width: 100%;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.1);
+        padding-bottom: env(safe-area-inset-bottom, 20px);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: translateY(calc(100% - 70px));
+        /* Minimized state default */
+    }
+
+    .overlay.isExpanded .modal {
+        transform: translateY(0);
+        /* Expanded state */
+    }
+
+    .mobileHandle {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f9f9f9;
+        gap: 4px;
+    }
+
+    .handleLabel {
+        font-size: 12px;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .collapsibleBody {
+        height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .overlay.isExpanded .collapsibleBody {
+        height: auto;
+        opacity: 1;
+        margin-top: 20px;
+    }
+
+    .header {
+        display: none;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+.content {
+    padding: 0 24px 24px;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 24px;
+}
+
+.amountGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.amountChip {
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.amountChip:hover {
+    border-color: #ddd;
+    background: #f9f9f9;
+}
+
+.separator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    position: relative;
+    text-transform: uppercase;
+}
+
+.separator span {
+    background: white;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #999;
+    z-index: 1;
+}
+
+.separator::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: #eee;
+}
+
+.customAmount {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.currency {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-right: 12px;
+}
+
+.amountInput {
+    flex: 1;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+    outline: none;
+    text-align: right;
+}
+
+.amountInput::-webkit-inner-spin-button,
+.amountInput::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.infoBox {
+    padding: 14px 20px;
+    border-radius: 8px;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: center;
+}
+
+.infoIcon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.infoBox p {
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.submitBtn {
+    width: 100%;
+    padding: 16px;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: transform 0.2s;
+}
+
+.submitBtn:hover {
+    transform: translateY(-1px);
+}
+
+.shareBtn {
+    width: 100%;
+    padding: 14px;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    cursor: pointer;
+}

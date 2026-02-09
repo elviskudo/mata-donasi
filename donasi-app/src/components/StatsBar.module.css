@@ -1,0 +1,68 @@
+.wrapper {
+    position: relative;
+    margin-top: -50px;
+    /* Negative margin to overlap hero */
+    z-index: 10;
+    margin-bottom: 60px;
+}
+
+.bar {
+    background: var(--secondary);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(245, 124, 0, 0.3);
+    color: white;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.iconBox {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+}
+
+.number {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 768px) {
+    .bar {
+        flex-direction: column;
+        gap: 24px;
+        align-items: flex-start;
+    }
+
+    .divider {
+        display: none;
+    }
+}

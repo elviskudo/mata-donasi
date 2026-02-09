@@ -1,0 +1,84 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.menuBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 8px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-sm);
+}
+
+.menuBtn:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.menuBtn:active {
+    transform: scale(0.98);
+}
+
+.iconWrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    transition: background 0.3s;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2.5px;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* Specific Colors */
+.donasi .iconWrapper {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--primary);
+}
+
+.donasi:hover .iconWrapper {
+    background: var(--primary);
+    color: white;
+}
+
+.galang .iconWrapper {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--secondary);
+}
+
+.galang:hover .iconWrapper {
+    background: var(--secondary);
+    color: white;
+}
+
+.zakat .iconWrapper {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent);
+}
+
+.zakat:hover .iconWrapper {
+    background: var(--accent);
+    color: white;
+}
