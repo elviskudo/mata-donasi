@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Clock, TrendingUp } from 'lucide-react';
+import { Clock, TrendingUp, Heart } from 'lucide-react';
 import styles from './RealtimeCampaigns.module.css';
 
 interface Campaign {
@@ -20,6 +20,7 @@ interface Campaign {
     _count?: {
         donations: number;
     };
+    totalAmens: number;
 }
 
 const formatCurrency = (amount: string | number) => {
@@ -70,7 +71,36 @@ export default function RealtimeCampaigns() {
         return () => clearInterval(interval);
     }, []);
 
-    if (loading) return <div className="container py-10 text-center">Memuat donasi terkini...</div>;
+    if (loading) {
+        return (
+            <section className={styles.section}>
+                <div className="container">
+                    <div className={styles.header}>
+                        <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                                <div className={styles.pulseDot}></div>
+                                <div className="skeleton" style={{ width: '250px', height: '28px' }}></div>
+                            </div>
+                            <div className="skeleton" style={{ width: '300px', height: '18px' }}></div>
+                        </div>
+                    </div>
+                    <div className={styles.feedGrid} style={{ marginTop: '30px' }}>
+                        {[1, 2, 3, 4].map(i => (
+                            <div key={i} className={styles.card} style={{ pointerEvents: 'none' }}>
+                                <div className="skeleton" style={{ width: '100%', height: '160px' }}></div>
+                                <div className={styles.content}>
+                                    <div className="skeleton" style={{ width: '40%', height: '14px', marginBottom: '10px' }}></div>
+                                    <div className="skeleton" style={{ width: '90%', height: '20px', marginBottom: '15px' }}></div>
+                                    <div className="skeleton" style={{ width: '100%', height: '6px', borderRadius: '3px', marginBottom: '10px' }}></div>
+                                    <div className="skeleton" style={{ width: '60%', height: '16px' }}></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section className={styles.section}>

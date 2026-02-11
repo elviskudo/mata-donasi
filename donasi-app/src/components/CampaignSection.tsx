@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import styles from './CampaignSection.module.css';
 
 interface Campaign {
@@ -22,6 +22,7 @@ interface Campaign {
         donations: number;
         updates: number;
     };
+    totalAmens: number;
 }
 
 // Helper to format currency
@@ -72,7 +73,29 @@ export default function CampaignSection() {
     };
 
     if (loading) {
-        return <div className="container" style={{ padding: '40px 0', textAlign: 'center' }}>Loading campaigns...</div>;
+        return (
+            <section className={styles.section}>
+                <div className="container">
+                    <div className={styles.heading}>
+                        <div className="skeleton" style={{ width: '200px', height: '32px', margin: '0 auto 8px' }}></div>
+                        <div className="skeleton" style={{ width: '350px', height: '20px', margin: '0 auto' }}></div>
+                    </div>
+                    <div className={styles.grid} style={{ marginTop: '40px' }}>
+                        {[1, 2, 3].map(i => (
+                            <div key={i} className={styles.card} style={{ pointerEvents: 'none' }}>
+                                <div className="skeleton" style={{ width: '100%', height: '200px' }}></div>
+                                <div className={styles.content}>
+                                    <div className="skeleton" style={{ width: '80%', height: '20px', marginBottom: '15px' }}></div>
+                                    <div className="skeleton" style={{ width: '100%', height: '40px', marginBottom: '15px' }}></div>
+                                    <div className="skeleton" style={{ width: '100%', height: '8px', borderRadius: '4px', marginBottom: '15px' }}></div>
+                                    <div className="skeleton" style={{ width: '50%', height: '16px' }}></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
     }
 
     // Hide if no campaigns if desired, or show empty state

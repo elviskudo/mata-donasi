@@ -105,8 +105,8 @@ export default function AdminDashboard() {
                     <a href="/admin/campaigns" className={styles.navItem}>
                         <HandHeart size={20} /> Kampanye
                     </a>
-                    <a href="#" className={styles.navItem}>
-                        <Users size={20} /> Donatur
+                    <a href="/admin/donors" className={styles.navItem}>
+                        <Users size={20} /> Donatur & Doa
                     </a>
                     <a href="#" className={styles.navItem}>
                         <Settings size={20} /> Pengaturan
@@ -181,7 +181,26 @@ export default function AdminDashboard() {
                                     <td>Rp {Number(camp.targetAmount).toLocaleString('id-ID')}</td>
                                     <td>Rp {Number(camp.currentAmount).toLocaleString('id-ID')}</td>
                                     <td>
-                                        <span className={styles.badgeActive}>Aktif</span>
+                                        {(() => {
+                                            const createdAt = new Date(camp.createdAt);
+                                            const now = new Date();
+                                            const diffTime = Math.abs(now.getTime() - createdAt.getTime());
+                                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                                            if (diffDays > 50 && camp.currentAmount < (camp.targetAmount * 0.1)) {
+                                                return (
+                                                    <span className={`${styles.badge} ${styles.badgeFailed}`}>
+                                                        Gagal
+                                                    </span>
+                                                );
+                                            }
+
+                                            return (
+                                                <span className={styles.badgeActive}>
+                                                    {camp.status || 'Aktif'}
+                                                </span>
+                                            );
+                                        })()}
                                     </td>
                                 </tr>
                             ))}
@@ -194,6 +213,6 @@ export default function AdminDashboard() {
                     </table>
                 </div>
             </main>
-        </div>
+        </div >
     );
 }

@@ -102,8 +102,13 @@ model Donation {
   paymentStatus String   @default("PENDING") // Misal: PENDING, SUCCESS, FAILED
   userId        String?
   user          User?    @relation(fields: [userId], references: [id])
+  guestName     String?
+  guestPhone    String?
   campaignId    String
   campaign      Campaign @relation(fields: [campaignId], references: [id])
+  prayer        String?
+  prayerStatus  String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  amenCount     Int      @default(0)
   createdAt     DateTime @default(now())
 }
 

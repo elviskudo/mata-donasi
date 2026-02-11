@@ -1,6 +1,6 @@
 'use client';
 
-import { Share2, Heart, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Share2, Heart, User, ChevronLeft, ChevronRight, ChevronDown, Video, VideoOff, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -8,6 +8,8 @@ import Swal from 'sweetalert2';
 import UsageDetailModal from '@/components/UsageDetailModal';
 import DonationActionModal from '@/components/DonationActionModal';
 import PaymentModal from '@/components/PaymentModal';
+import ShareModal from '@/components/ShareModal';
+import SkeletonDetail from '@/components/SkeletonDetail';
 import styles from './detail.module.css';
 
 import { useState, useEffect } from 'react';
@@ -20,9 +22,13 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
     const [isUsageModalOpen, setIsUsageModalOpen] = useState(false);
     const [isActionModalOpen, setIsActionModalOpen] = useState(false);
     const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+    const [isShareModalOpen, setIsShareModalOpen] = useState(false);
     const [donationAmount, setDonationAmount] = useState<number>(0);
     const [user, setUser] = useState<any>(null);
     const [donorName, setDonorName] = useState('');
+    const [isStoryExpanded, setIsStoryExpanded] = useState(false);
+    const [prayerMessage, setPrayerMessage] = useState('');
+    const [openUpdateId, setOpenUpdateId] = useState<string | null>(null);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -42,9 +48,11 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
     }
 
     interface Prayer {
+        id: string;
         name: string;
         time: string;
         content: string;
+        amenCount: number;
     }
 
     interface Update {
@@ -69,6 +77,7 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
         donors: Donor[];
         prayers: Prayer[];
         updates: Update[];
+        totalAmens: number;
         categoryDetail?: string;
         isLive?: boolean;
         liveEndDate?: string;
@@ -113,8 +122,18 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                         donorCount: data._count?.donations || 0,
                         daysLeft: daysLeft,
                         description: data.description,
-                        donors: [],
-                        prayers: [],
+                        donors: (data.donations || []).map((d: any) => ({
+                            name: d.user?.name || d.guestName || "Orang Baik",
+                            amount: new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumSignificantDigits: 3 }).format(Number(d.amount)),
+                            time: new Date(d.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+                        })),
+                        prayers: (data.donations || []).filter((d: any) => d.prayer && d.prayerStatus === 'APPROVED').map((d: any) => ({
+                            id: d.id,
+                            name: d.user?.name || d.guestName || "Orang Baik",
+                            time: new Date(d.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+                            content: d.prayer,
+                            amenCount: d.amenCount || 0
+                        })),
                         updates: (data.updates || []).map((u: any) => ({
                             id: u.id,
                             title: u.title,
@@ -122,6 +141,7 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                             date: new Date(u.activityDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
                             videoUrl: u.videoUrl
                         })),
+                        totalAmens: data.totalAmens || 0,
                         categoryDetail: data.categoryDetail,
                         isLive: data.isLive,
                         liveEndDate: data.liveEndDate,
@@ -140,7 +160,35 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
         }
     }, [id]);
 
-    if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>Loading...</div>;
+    const handleAmen = async (prayerId: string) => {
+        try {
+            // Optimistic update
+            if (campaign) {
+                setCampaign({
+                    ...campaign,
+                    prayers: campaign.prayers.map(p =>
+                        p.id === prayerId ? { ...p, amenCount: p.amenCount + 1 } : p
+                    )
+                });
+            }
+
+            await fetch(`http://localhost:3001/donations/${prayerId}/amen`, {
+                method: 'PATCH'
+            });
+        } catch (error) {
+            console.error("Failed to increment amen", error);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className={styles.main}>
+                <Navbar />
+                <SkeletonDetail />
+                <Footer />
+            </div>
+        );
+    }
     if (!campaign) return <div style={{ padding: 40, textAlign: 'center' }}>Kampanye tidak ditemukan.</div>;
 
     // Check if Live
@@ -185,7 +233,7 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                 return (
                                     <>
                                         {slide.type === 'video' ? (
-                                            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'black' }}>
+                                            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#111' }}>
                                                 {(() => {
                                                     const yId = getYoutubeId(slide.url);
                                                     if (yId) {
@@ -202,7 +250,55 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                                             ></iframe>
                                                         );
                                                     } else {
-                                                        return <video src={slide.url} controls className={styles.heroImage} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />;
+                                                        return (
+                                                            <div style={{
+                                                                width: '100%',
+                                                                height: '100%',
+                                                                display: 'flex',
+                                                                flexDirection: 'column',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                background: 'linear-gradient(135deg, #1f2937 0%, #111827 100%)',
+                                                                color: 'white',
+                                                                padding: '24px',
+                                                                textAlign: 'center',
+                                                                position: 'relative'
+                                                            }}>
+                                                                <div style={{
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    gap: '8px',
+                                                                    background: '#ef4444',
+                                                                    padding: '6px 16px',
+                                                                    borderRadius: '20px',
+                                                                    fontSize: '11px',
+                                                                    fontWeight: 800,
+                                                                    marginBottom: '24px',
+                                                                    boxShadow: '0 0 20px rgba(239, 68, 68, 0.4)',
+                                                                    letterSpacing: '0.5px'
+                                                                }}>
+                                                                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'white' }}></div>
+                                                                    LIVE UPDATE
+                                                                </div>
+                                                                <div style={{ marginBottom: '24px', opacity: 0.3 }}>
+                                                                    <VideoOff size={64} />
+                                                                </div>
+                                                                <h2 style={{ fontSize: '22px', fontWeight: 800, marginBottom: '12px', letterSpacing: '-0.5px', color: 'black' }}>Laporan Belum Tersedia</h2>
+                                                                <p style={{ maxWidth: '340px', fontSize: '13px', color: '#9ca3af', lineHeight: 1.6 }}>
+                                                                    Admin menandai laporan langsung untuk hari ini. Namun, tautan YouTube belum diperbarui.
+                                                                </p>
+                                                                <div style={{ display: 'flex', gap: '8px', marginTop: '32px' }}>
+                                                                    <div
+                                                                        onClick={() => setActiveTab('kabar')}
+                                                                        style={{ padding: '8px 16px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', fontSize: '11px', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600, cursor: 'pointer' }}>
+                                                                        Cek Kabar Terbaru
+                                                                    </div>
+                                                                    <div style={{ padding: '8px 16px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', fontSize: '11px', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600, cursor: 'pointer' }}>
+                                                                        Tunggu Update
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        );
                                                     }
                                                 })()}
                                             </div>
@@ -258,41 +354,49 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                             {campaign.updates.length > 0 ? (
                                 <div>
                                     <div style={{ paddingLeft: '18px', borderLeft: '2px solid #e5e7eb' }}>
-                                        <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px', fontWeight: 500 }}>{campaign.updates[0].date}</div>
-                                        <h4 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: 600, color: '#111' }}>{campaign.updates[0].title}</h4>
-                                        <p style={{ margin: 0, fontSize: '14px', color: '#555', lineHeight: '1.6' }}>{campaign.updates[0].content}</p>
+                                        {campaign.updates.slice(0, 3).map((item, index, arr) => (
+                                            <div key={item.id} style={{ marginBottom: index === arr.length - 1 ? 0 : '24px', position: 'relative' }}>
+                                                {/* Connecting dot for previous items (visual connector) */}
+                                                <div style={{ position: 'absolute', left: '-25px', top: '0', width: '12px', height: '12px', borderRadius: '50%', background: index === 0 ? '#ef4444' : '#e5e7eb', border: '2px solid white' }}></div>
 
-                                        {campaign.updates[0].videoUrl && (
-                                            <div style={{ marginTop: '12px', borderRadius: '8px', overflow: 'hidden' }}>
-                                                {(() => {
-                                                    const url = campaign.updates[0].videoUrl || '';
-                                                    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-                                                    const match = url.match(regExp);
-                                                    const yId = (match && match[2].length === 11) ? match[2] : null;
+                                                <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px', fontWeight: 500 }}>{item.date}</div>
+                                                <h4 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: 600, color: '#111' }}>{item.title}</h4>
+                                                <p className={styles.clamped} style={{ margin: 0, fontSize: '14px', color: '#555', lineHeight: '1.6', WebkitLineClamp: 3 }}>{item.content}</p>
 
-                                                    if (yId) {
-                                                        return (
-                                                            <iframe
-                                                                width="100%"
-                                                                height="240"
-                                                                src={`https://www.youtube.com/embed/${yId}`}
-                                                                frameBorder="0"
-                                                                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-                                                                allowFullScreen
-                                                            />
-                                                        );
-                                                    }
-                                                    return <a href={url} target="_blank" rel="noreferrer" style={{ color: '#00BA88', textDecoration: 'underline', fontSize: '14px' }}>Tonton Video Laporan</a>;
-                                                })()}
+                                                {item.videoUrl && (
+                                                    <div style={{ marginTop: '12px', borderRadius: '8px', overflow: 'hidden' }}>
+                                                        {(() => {
+                                                            const url = item.videoUrl || '';
+                                                            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+                                                            const match = url.match(regExp);
+                                                            const yId = (match && match[2].length === 11) ? match[2] : null;
+
+                                                            if (yId) {
+                                                                return (
+                                                                    <iframe
+                                                                        width="100%"
+                                                                        height="200"
+                                                                        src={`https://www.youtube.com/embed/${yId}`}
+                                                                        frameBorder="0"
+                                                                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                                                                        allowFullScreen
+                                                                        style={{ borderRadius: '8px' }}
+                                                                    />
+                                                                );
+                                                            }
+                                                            return <a href={url} target="_blank" rel="noreferrer" style={{ color: '#00BA88', textDecoration: 'underline', fontSize: '14px' }}>Tonton Video Laporan</a>;
+                                                        })()}
+                                                    </div>
+                                                )}
                                             </div>
-                                        )}
+                                        ))}
                                     </div>
                                     <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px dashed #eee', textAlign: 'center' }}>
                                         <button
                                             onClick={() => { setActiveTab('kabar'); document.getElementById('tabs-section')?.scrollIntoView({ behavior: 'smooth' }); }}
                                             style={{ background: 'none', border: 'none', color: '#00BA88', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
                                         >
-                                            Lihat {campaign.updates.length} Kabar Lainnya →
+                                            Lihat Semua Kabar →
                                         </button>
                                     </div>
                                 </div>
@@ -318,12 +422,15 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                             </div>
 
                             <div className={styles.actionButtons}>
-                                <button className={styles.iconBtn}>
-                                    <Heart size={24} fill="#ef5350" />
+                                <button className={styles.iconBtn} style={{ cursor: 'default' }}>
+                                    <User size={22} color="#64748b" />
                                     <span>{campaign.donorCount} Donasi</span>
                                 </button>
-                                <button className={`${styles.iconBtn} ${styles.iconBtnShare}`}>
-                                    <Share2 size={24} />
+                                <button
+                                    className={`${styles.iconBtn} ${styles.iconBtnShare}`}
+                                    onClick={() => setIsShareModalOpen(true)}
+                                >
+                                    <Share2 size={22} />
                                     <span>Bagikan</span>
                                 </button>
                             </div>
@@ -350,6 +457,7 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                 <div className={`${styles.tab} ${activeTab === 'cerita' ? styles.activeTab : ''}`} onClick={() => setActiveTab('cerita')}>Cerita</div>
                                 <div className={`${styles.tab} ${activeTab === 'kabar' ? styles.activeTab : ''}`} onClick={() => setActiveTab('kabar')}>Kabar Terbaru</div>
                                 <div className={`${styles.tab} ${activeTab === 'pencairan' ? styles.activeTab : ''}`} onClick={() => setActiveTab('pencairan')}>Pencairan Dana</div>
+                                <div className={`${styles.tab} ${activeTab === 'doa' ? styles.activeTab : ''}`} onClick={() => setActiveTab('doa')}>Doa-doa ({campaign.prayers.length})</div>
                                 <div className={`${styles.tab} ${activeTab === 'donasi' ? styles.activeTab : ''}`} onClick={() => setActiveTab('donasi')}>Donasi ({campaign.donorCount})</div>
                             </div>
 
@@ -360,8 +468,13 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                         <h3 className={styles.storyTitle}>Cerita Penggalangan Dana</h3>
                                         <span style={{ fontSize: 12, color: '#999' }}>{new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                                     </div>
-                                    <p className={styles.storyContent}>{campaign.description}</p>
-                                    <button style={{ background: 'none', border: 'none', color: '#f59e0b', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 10 }}>Baca selengkapnya</button>
+                                    <p className={`${styles.storyContent} ${!isStoryExpanded ? styles.clamped : ''}`}>{campaign.description}</p>
+                                    <button
+                                        style={{ background: 'none', border: 'none', color: '#f59e0b', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 10 }}
+                                        onClick={() => setIsStoryExpanded(!isStoryExpanded)}
+                                    >
+                                        {isStoryExpanded ? 'Sembunyikan' : 'Baca selengkapnya'}
+                                    </button>
                                 </div>
                             )}
 
@@ -370,36 +483,49 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                 <div className={styles.updatesSection}>
                                     <h3 className={styles.storyTitle}>Kabar Terbaru</h3>
                                     {campaign.updates.length > 0 ? (
-                                        <div className={styles.timeline}>
-                                            {campaign.updates.map((update, idx) => (
-                                                <div key={update.id} className={styles.timelineItem}>
-                                                    <div className={styles.timelineDot}></div>
-                                                    <div className={styles.timelineContent}>
-                                                        <div className={styles.timelineHeader}>
-                                                            <span className={styles.timelineDate}>{update.date}</span>
-                                                            <h4 className={styles.timelineTitle}>{update.title}</h4>
-                                                        </div>
-                                                        <p className={styles.timelineText}>{update.content}</p>
-                                                        {update.videoUrl && (
-                                                            <div style={{ marginTop: '10px' }}>
-                                                                {(() => {
-                                                                    const url = update.videoUrl || '';
-                                                                    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-                                                                    const match = url.match(regExp);
-                                                                    const yId = (match && match[2].length === 11) ? match[2] : null;
-                                                                    return yId ? (
-                                                                        <div style={{ position: 'relative', width: '100%', paddingBottom: '56.25%', height: 0, borderRadius: '8px', overflow: 'hidden' }}>
-                                                                            <iframe style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} src={`https://www.youtube.com/embed/${yId}`} frameBorder="0" allowFullScreen />
-                                                                        </div>
-                                                                    ) : (
-                                                                        <a href={url} target="_blank" rel="noreferrer" style={{ color: '#00BA88', textDecoration: 'underline' }}>Tonton Video</a>
-                                                                    );
-                                                                })()}
+                                        <div className={styles.accordion}>
+                                            {campaign.updates.map((update, idx) => {
+                                                const isOpen = openUpdateId === update.id || (idx === 0 && openUpdateId === null);
+                                                return (
+                                                    <div key={update.id} className={styles.accordionItem}>
+                                                        <button
+                                                            className={styles.accordionTrigger}
+                                                            onClick={() => setOpenUpdateId(openUpdateId === update.id ? 'none' : update.id)}
+                                                        >
+                                                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                                                                <span className={styles.accordionDate}>{update.date}</span>
+                                                                <span className={styles.accordionTitle}>{update.title}</span>
                                                             </div>
-                                                        )}
+                                                            <ChevronDown
+                                                                size={18}
+                                                                className={`${styles.accordionChevron} ${isOpen ? styles.accordionChevronActive : ''}`}
+                                                            />
+                                                        </button>
+                                                        <div className={`${styles.accordionContentWrapper} ${isOpen ? styles.accordionContentWrapperOpen : ''}`}>
+                                                            <div className={styles.accordionContent}>
+                                                                <p style={{ margin: '0 0 16px 0' }}>{update.content}</p>
+                                                                {update.videoUrl && (
+                                                                    <div style={{ marginTop: '10px' }}>
+                                                                        {(() => {
+                                                                            const url = update.videoUrl || '';
+                                                                            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+                                                                            const match = url.match(regExp);
+                                                                            const yId = (match && match[2].length === 11) ? match[2] : null;
+                                                                            return yId ? (
+                                                                                <div style={{ position: 'relative', width: '100%', paddingBottom: '56.25%', height: 0, borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                                                                                    <iframe style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} src={`https://www.youtube.com/embed/${yId}`} frameBorder="0" allowFullScreen />
+                                                                                </div>
+                                                                            ) : (
+                                                                                <a href={url} target="_blank" rel="noreferrer" style={{ color: '#00BA88', textDecoration: 'underline', fontWeight: 600 }}>Tonton Video Laporan</a>
+                                                                            );
+                                                                        })()}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     ) : (
                                         <div className={styles.emptyState}>Belum ada kabar terbaru dari penggalang dana ini.</div>
@@ -430,14 +556,14 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                 </div>
                             )}
 
-                            {/* Prayer Wall (Always visible or specific tab?) - Let's keep it under Story for now or default */}
-                            {(activeTab === 'cerita' || activeTab === 'donasi') && (
-                                <div className={styles.donorSection} style={{ marginTop: 60 }}>
+                            {/* Prayer Wall - Dedicated Tab */}
+                            {activeTab === 'doa' && (
+                                <div className={styles.donorSection}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                                         <h3 className={styles.storyTitle}>Doa-doa Orang Baik</h3>
-                                        <span style={{ padding: '4px 12px', background: '#f5f5f5', borderRadius: 4, fontSize: 11, fontWeight: 700 }}>{campaign.donorCount} Doa</span>
+                                        <span style={{ padding: '4px 12px', background: '#f5f5f5', borderRadius: 4, fontSize: 11, fontWeight: 700 }}>{campaign.prayers.length} Doa</span>
                                     </div>
-                                    {campaign.prayers.map((p, i) => (
+                                    {campaign.prayers.length > 0 ? campaign.prayers.map((p, i) => (
                                         <div key={i} className={styles.prayerCard}>
                                             <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
                                                 <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -449,8 +575,21 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                                                 </div>
                                             </div>
                                             <p style={{ fontSize: 13, color: '#444', lineHeight: 1.6, marginBottom: 15 }}>"{p.content}"</p>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <button className={styles.aminBtn} onClick={() => handleAmen(p.id)}>
+                                                    <span className={styles.handsIcon}>🙏</span> Aamiinkan
+                                                </button>
+                                                {p.amenCount > 0 && (
+                                                    <div className={styles.amenBadge}>
+                                                        <Heart size={12} fill="#ef4444" color="#ef4444" />
+                                                        <span>{p.amenCount}</span>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
-                                    ))}
+                                    )) : (
+                                        <div className={styles.emptyState}>Belum ada doa yang dikirim.</div>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -528,7 +667,10 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                             >
                                 Donasi Sekarang
                             </button>
-                            <button className={styles.shareSubmitBtn}>
+                            <button
+                                className={styles.shareSubmitBtn}
+                                onClick={() => setIsShareModalOpen(true)}
+                            >
                                 <Share2 size={18} /> Bagikan
                             </button>
                         </div>
@@ -564,6 +706,11 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                 onClose={() => { }}
                 themeColor="emerald"
                 title="Donasi"
+                onDonate={(amt, msg) => {
+                    setDonationAmount(amt);
+                    setPrayerMessage(msg);
+                    setIsPaymentModalOpen(true);
+                }}
             />
 
             <PaymentModal
@@ -571,6 +718,13 @@ export default function DonationDetail({ params }: { params: Promise<{ id: strin
                 onClose={() => setIsPaymentModalOpen(false)}
                 campaignId={campaign.id}
                 prefilledAmount={donationAmount}
+                campaignTitle={campaign.title}
+                prayerMessage={prayerMessage}
+            />
+
+            <ShareModal
+                isOpen={isShareModalOpen}
+                onClose={() => setIsShareModalOpen(false)}
                 campaignTitle={campaign.title}
             />
         </div>

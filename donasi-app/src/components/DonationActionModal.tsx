@@ -5,12 +5,15 @@ import styles from './DonationActionModal.module.css';
 interface Props {
     isOpen: boolean;
     onClose: () => void;
+    onDonate: (amount: number, prayer: string) => void;
     themeColor?: 'amber' | 'emerald';
     title?: string;
 }
 
-export default function DonationActionModal({ isOpen, onClose, themeColor = 'amber', title = 'Donasi' }: Props) {
+export default function DonationActionModal({ isOpen, onClose, onDonate, themeColor = 'amber', title = 'Donasi' }: Props) {
     const [isExpanded, setIsExpanded] = useState(false);
+    const [customAmount, setCustomAmount] = useState('');
+    const [prayer, setPrayer] = useState('');
 
     if (!isOpen) return null;
 
@@ -42,10 +45,15 @@ export default function DonationActionModal({ isOpen, onClose, themeColor = 'amb
                         <p className={styles.subtitle}>Nominal donasimu sangat berarti.</p>
 
                         <div className={styles.amountGrid}>
-                            <div className={styles.amountChip}>Rp 30.000</div>
-                            <div className={styles.amountChip}>Rp 50.000</div>
-                            <div className={styles.amountChip}>Rp 100.000</div>
-                            <div className={styles.amountChip}>Rp 200.000</div>
+                            {[30000, 50000, 100000, 200000].map(amt => (
+                                <div
+                                    key={amt}
+                                    className={`${styles.amountChip} ${Number(customAmount) === amt ? styles.selectedChip : ''}`}
+                                    onClick={() => setCustomAmount(amt.toString())}
+                                >
+                                    Rp {amt.toLocaleString('id-ID')}
+                                </div>
+                            ))}
                         </div>
 
                         <div className={styles.separator}>
@@ -54,7 +62,13 @@ export default function DonationActionModal({ isOpen, onClose, themeColor = 'amb
 
                         <div className={styles.customAmount}>
                             <span className={styles.currency}>RP.</span>
-                            <input type="number" defaultValue="0" className={styles.amountInput} />
+                            <input
+                                type="number"
+                                value={customAmount}
+                                onChange={(e) => setCustomAmount(e.target.value)}
+                                className={styles.amountInput}
+                                placeholder="0"
+                            />
                         </div>
 
                         <div className={styles.infoBox} style={{ background: lightBg }}>
@@ -70,6 +84,7 @@ export default function DonationActionModal({ isOpen, onClose, themeColor = 'amb
                     <button
                         className={styles.submitBtn}
                         style={{ background: brandColor }}
+                        onClick={() => onDonate(Number(customAmount), prayer)}
                     >
                         {title} Sekarang
                     </button>

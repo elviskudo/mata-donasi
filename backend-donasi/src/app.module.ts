@@ -6,9 +6,10 @@ import { CampaignModule } from './campaign/campaign.module';
 import { AuthModule } from './auth/auth.module';
 import { WalletModule } from './wallet/wallet.module';
 import { UserModule } from './user/user.module';
+import { DonationModule } from './donation/donation.module';
 
 @Module({
-  imports: [PrismaModule, CampaignModule, AuthModule, WalletModule, UserModule],
+  imports: [PrismaModule, CampaignModule, AuthModule, WalletModule, UserModule, DonationModule],
   controllers: [AppController],
   providers: [AppService],
 })

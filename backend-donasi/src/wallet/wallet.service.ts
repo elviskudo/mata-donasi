@@ -33,7 +33,7 @@ export class WalletService {
         return this.getBalance(userId);
     }
 
-    async pay(userId: string, amount: number, campaignId: string) {
+    async pay(userId: string, amount: number, campaignId: string, prayer?: string) {
         if (amount <= 0) throw new BadRequestException('Amount must be positive');
 
         const user = await this.prisma.user.findUnique({ where: { id: userId } });
@@ -43,35 +43,42 @@ export class WalletService {
             throw new BadRequestException('Saldo Kebaikan tidak mencukupi. Silakan Top Up.');
         }
 
-        await this.prisma.$transaction([
-            this.prisma.user.update({
-                where: { id: userId },
-                data: { walletBalance: { decrement: amount } }
-            }),
-            this.prisma.walletTransaction.create({
-                data: {
-                    amount,
-                    type: 'SPENDING',
-                    userId,
-                    description: `Donasi untuk campaign ${campaignId}`
-                }
-            }),
-            // Create Donation Record
-            this.prisma.donation.create({
-                data: {
-                    amount,
-                    userId,
-                    campaignId,
-                    paymentStatus: 'SUCCESS'
-                }
-            }),
-            // Update Campaign Current Amount
-            this.prisma.campaign.update({
-                where: { id: campaignId },
-                data: { currentAmount: { increment: amount } }
-            })
-        ]);
+        try {
+            const [, , donation] = await this.prisma.$transaction([
+                this.prisma.user.update({
+                    where: { id: userId },
+                    data: { walletBalance: { decrement: amount } }
+                }),
+                this.prisma.walletTransaction.create({
+                    data: {
+                        amount,
+                        type: 'SPENDING',
+                        userId,
+                        description: `Donasi untuk campaign ${campaignId}`
+                    }
+                }),
+                // Create Donation Record
+                this.prisma.donation.create({
+                    data: {
+                        amount,
+                        userId,
+                        campaignId,
+                        paymentStatus: 'SUCCESS',
+                        prayer: prayer || null,
+                        prayerStatus: prayer ? 'PENDING' : 'APPROVED'
+                    }
+                }),
+                // Update Campaign Current Amount
+                this.prisma.campaign.update({
+                    where: { id: campaignId },
+                    data: { currentAmount: { increment: amount } }
+                })
+            ]);
 
-        return { success: true, message: 'Donasi Berhasil menggunakan Saldo Kebaikan!' };
+            return { success: true, message: 'Donasi Berhasil menggunakan Saldo Kebaikan!', donation };
+        } catch (error) {
+            console.error('PAY TRANSACTION FAILED:', error);
+            throw new BadRequestException('Gagal memproses donasi: ' + error.message);
+        }
     }
 }

@@ -1,21 +1,66 @@
 "use client";
 
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import styles from './PrayerWall.module.css';
 
-export default function PrayerWall() {
-    const prayers = [
-        { id: 1, name: "Hamba Allah", time: "10 menit lalu", text: "\"Semoga diberi ketabahan untuk korban bencana, amin.\"" },
-        { id: 2, name: "Rizky Billar", time: "1 jam lalu", text: "\"Semoga sedikit bantuan ini bisa meringankan beban.\"" },
-        { id: 3, name: "Putri Delina", time: "3 jam lalu", text: "\"Bismillah, semoga berkah untuk kita semua.\"" },
-        { id: 4, name: "Hamba Allah", time: "5 jam lalu", text: "\"Alhamdulillah masih diberi kesempatan berbagi.\"" },
-        { id: 5, name: "Fulan", time: "6 jam lalu", text: "\"Semoga berkah dunia akhirat.\"" },
-        { id: 6, name: "Hamba Allah", time: "7 jam lalu", text: "\"Aamiin ya rabbal alamin.\"" },
-    ];
+interface Prayer {
+    id: string;
+    prayer: string;
+    amenCount: number;
+    createdAt: string;
+    user: {
+        name: string;
+    } | null;
+}
 
+export default function PrayerWall() {
+    const [prayers, setPrayers] = useState<Prayer[]>([]);
+    const [loading, setLoading] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
     const itemsPerPage = 3;
+
+    const fetchPrayers = async () => {
+        try {
+            const res = await fetch('http://localhost:3001/donations/prayers');
+            if (res.ok) {
+                const data = await res.json();
+                setPrayers(data.data || data);
+            }
+        } catch (error) {
+            console.error("Failed to fetch prayers", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchPrayers();
+    }, []);
+
+    const handleAmen = async (id: string) => {
+        try {
+            // Optimistic update
+            setPrayers(prev => prev.map(p =>
+                p.id === id ? { ...p, amenCount: p.amenCount + 1 } : p
+            ));
+
+            await fetch(`http://localhost:3001/donations/${id}/amen`, {
+                method: 'PATCH'
+            });
+        } catch (error) {
+            console.error("Failed to increment amen", error);
+        }
+    };
+
+    const formatTimeAgo = (dateString: string) => {
+        const diff = new Date().getTime() - new Date(dateString).getTime();
+        const minutes = Math.floor(diff / 60000);
+        if (minutes < 60) return `${minutes}m lalu`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours}j lalu`;
+        return `${Math.floor(hours / 24)}h lalu`;
+    };
 
     const nextSlide = () => {
         if (currentIndex + itemsPerPage < prayers.length) {
@@ -47,20 +92,47 @@ export default function PrayerWall() {
                         <button onClick={prevSlide} className={styles.navButton} style={{ left: -40 }}><ChevronLeft size={20} /></button>
 
                         <div className={styles.carousel}>
-                            {prayers.slice(currentIndex, currentIndex + itemsPerPage).map((p) => (
+                            {loading ? (
+                                Array.from({ length: 3 }).map((_, i) => (
+                                    <div key={i} className={styles.card}>
+                                        <div className={styles.header}>
+                                            <div className="skeleton" style={{ width: 48, height: 48, borderRadius: '50%' }}></div>
+                                            <div className={styles.meta} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                                                <div className="skeleton" style={{ width: 100, height: 16 }}></div>
+                                                <div className="skeleton" style={{ width: 60, height: 12 }}></div>
+                                            </div>
+                                        </div>
+                                        <div className="skeleton" style={{ width: '100%', height: 60, marginBottom: 20 }}></div>
+                                        <div className={styles.separator}></div>
+                                        <div className="skeleton" style={{ width: '100%', height: 40, borderRadius: 12 }}></div>
+                                    </div>
+                                ))
+                            ) : prayers.length === 0 ? (
+                                <div style={{ textAlign: 'center', width: '100%', padding: '40px', color: '#888' }}>
+                                    Belum ada doa yang ditampilkan.
+                                </div>
+                            ) : prayers.slice(currentIndex, currentIndex + itemsPerPage).map((p) => (
                                 <div key={p.id} className={styles.card}>
                                     <div className={styles.header}>
                                         <div className={styles.avatar}></div>
                                         <div className={styles.meta}>
-                                            <span className={styles.name}>{p.name}</span>
-                                            <span style={{ fontSize: 12, color: '#999', fontWeight: 400 }}>{p.time}</span>
+                                            <span className={styles.name}>{p.user?.name || "Hamba Allah"}</span>
+                                            <span style={{ fontSize: 12, color: '#999', fontWeight: 400 }}>{formatTimeAgo(p.createdAt)}</span>
                                         </div>
                                     </div>
-                                    <p className={styles.quote}>{p.text}</p>
+                                    <p className={styles.quote}>"{p.prayer}"</p>
                                     <div className={styles.separator}></div>
-                                    <button className={styles.aminBtn}>
-                                        <span className={styles.handsIcon}>🙏</span> Amin
-                                    </button>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <button className={styles.aminBtn} onClick={() => handleAmen(p.id)}>
+                                            <span className={styles.handsIcon}>🙏</span> Aamiinkan
+                                        </button>
+                                        {p.amenCount > 0 && (
+                                            <div className={styles.amenBadge}>
+                                                <Heart size={12} fill="#ef4444" color="#ef4444" />
+                                                <span>{p.amenCount}</span>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             ))}
                         </div>

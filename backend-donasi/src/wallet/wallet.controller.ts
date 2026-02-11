@@ -20,7 +20,7 @@ export class WalletController {
 
     @UseGuards(JwtAuthGuard)
     @Post('pay')
-    pay(@Req() req, @Body() body: { amount: number, campaignId: string }) {
-        return this.walletService.pay(req.user.userId, Number(body.amount), body.campaignId);
+    pay(@Req() req, @Body() body: { amount: number, campaignId: string, prayer?: string }) {
+        return this.walletService.pay(req.user.userId, Number(body.amount), body.campaignId, body.prayer);
     }
 }

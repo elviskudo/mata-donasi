@@ -27,7 +27,7 @@ export class CampaignService {
     }
 
     async findAll() {
-        return this.prisma.campaign.findMany({
+        const campaigns = await this.prisma.campaign.findMany({
             include: {
                 _count: {
                     select: {
@@ -35,10 +35,36 @@ export class CampaignService {
                         updates: true
                     },
                 },
+                donations: {
+                    select: {
+                        amenCount: true
+                    }
+                },
+                updates: {
+                    take: 1,
+                    orderBy: {
+                        activityDate: 'desc'
+                    },
+                    select: {
+                        activityDate: true
+                    }
+                }
             },
             orderBy: {
                 createdAt: 'desc',
             },
+        });
+
+        return campaigns.map(c => {
+            const donations = (c as any).donations || [];
+            const totalAmens = donations.reduce((sum: number, d: any) => sum + (d.amenCount || 0), 0);
+
+            // Remove donations from the list response to keep it light
+            const { donations: _, ...campaignData } = c as any;
+            return {
+                ...campaignData,
+                totalAmens
+            };
         });
     }
 
@@ -53,6 +79,21 @@ export class CampaignService {
                     orderBy: {
                         activityDate: 'desc'
                     }
+                },
+                donations: {
+                    where: {
+                        paymentStatus: 'SUCCESS'
+                    },
+                    include: {
+                        user: {
+                            select: {
+                                name: true
+                            }
+                        }
+                    },
+                    orderBy: {
+                        createdAt: 'desc'
+                    }
                 }
             },
         });
@@ -61,7 +102,18 @@ export class CampaignService {
             throw new NotFoundException(`Campaign with ID ${id} not found`);
         }
 
-        return campaign;
+        const totalAmens = (campaign.donations || []).reduce((sum, d) => sum + (d.amenCount || 0), 0);
+
+        const processedCampaign = {
+            ...campaign,
+            totalAmens,
+            donations: campaign.donations.map(d => ({
+                ...d,
+                prayer: d.prayerStatus === 'APPROVED' ? d.prayer : null
+            }))
+        };
+
+        return processedCampaign;
     }
 
     async update(id: string, data: any) {
@@ -129,12 +181,25 @@ export class CampaignService {
 
         const totalContributions = await this.prisma.donation.count();
 
+        // New: Count donations today
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+        const donationsToday = await this.prisma.donation.count({
+            where: {
+                createdAt: {
+                    gte: startOfDay
+                },
+                paymentStatus: 'SUCCESS'
+            }
+        });
+
         return {
             activeCampaigns,
             totalDonationAmount: totalDonationAmount._sum.currentAmount || 0,
             totalContributions,
             activeTargetAmount: activeCampaignsStats._sum.targetAmount || 0,
-            activeCurrentAmount: activeCampaignsStats._sum.currentAmount || 0
+            activeCurrentAmount: activeCampaignsStats._sum.currentAmount || 0,
+            donationsToday
         };
     }
     async addUpdate(campaignId: string, data: { title: string, content: string, videoUrl?: string }) {

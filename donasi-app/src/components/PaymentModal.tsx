@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Wallet, CreditCard, ArrowRight, Banknote } from 'lucide-react';
+import { X, Wallet, CreditCard, ArrowRight, Banknote, Heart } from 'lucide-react';
 import styles from './PaymentModal.module.css';
+import { Toast } from '@/utils/swal';
 import Swal from 'sweetalert2';
+import { triggerSuccessConfetti } from '@/utils/confetti';
 
 interface Props {
     isOpen: boolean;
@@ -11,21 +13,45 @@ interface Props {
     campaignId: string;
     prefilledAmount?: number;
     campaignTitle: string;
+    prayerMessage?: string;
 }
 
-export default function PaymentModal({ isOpen, onClose, campaignId, prefilledAmount = 0, campaignTitle }: Props) {
+export default function PaymentModal({ isOpen, onClose, campaignId, prefilledAmount = 0, campaignTitle, prayerMessage }: Props) {
     const [amount, setAmount] = useState<number>(prefilledAmount);
     const [method, setMethod] = useState<'WALLET' | 'BANK' | 'QRIS'>('WALLET');
     const [loading, setLoading] = useState(false);
     const [balance, setBalance] = useState(0);
+    const [status, setStatus] = useState<'INPUT' | 'SUCCESS'>('INPUT');
+    const [donationId, setDonationId] = useState<string | null>(null);
+    const [finalPrayer, setFinalPrayer] = useState(prayerMessage || '');
+    const [guestName, setGuestName] = useState('');
+    const [guestPhone, setGuestPhone] = useState('');
+    const [user, setUser] = useState<any>(null);
 
     // Sync state when props change
     useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            try {
+                const userData = JSON.parse(storedUser);
+                setUser(userData);
+                setGuestName(userData.name);
+            } catch (e) {
+                console.error(e);
+            }
+        } else {
+            // If not logged in, default to QRIS or BANK
+            setMethod('QRIS');
+        }
+
         if (isOpen) {
             setAmount(prefilledAmount || 0);
+            setStatus('INPUT');
+            setDonationId(null);
+            setFinalPrayer(prayerMessage || '');
             fetchBalance();
         }
-    }, [isOpen, prefilledAmount]);
+    }, [isOpen, prefilledAmount, prayerMessage]);
 
     const fetchBalance = async () => {
         try {
@@ -53,8 +79,7 @@ export default function PaymentModal({ isOpen, onClose, campaignId, prefilledAmo
             try {
                 const token = localStorage.getItem('token');
                 if (!token) {
-                    Swal.fire('Login Diperlukan', 'Silakan login terlebih dahulu.', 'info');
-                    // redirect logic here if needed
+                    Swal.fire('Login Diperlukan', 'Silakan login terlebih dahulu untuk menggunakan Saldo Kebaikan.', 'info');
                     return;
                 }
 
@@ -64,14 +89,15 @@ export default function PaymentModal({ isOpen, onClose, campaignId, prefilledAmo
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ amount, campaignId })
+                    body: JSON.stringify({ amount, campaignId, prayer: finalPrayer })
                 });
 
                 const data = await res.json();
                 if (res.ok) {
-                    await Swal.fire('Terima Kasih!', 'Donasi Berhasil! Terima kasih orang baik.', 'success');
-                    onClose();
-                    window.location.reload();
+                    setDonationId(data.donation?.id || data.data?.donation?.id);
+                    setStatus('SUCCESS');
+                    triggerSuccessConfetti();
+                    fetchBalance(); // Refresh balance after pay
                 } else {
                     Swal.fire('Gagal', data.message || "Pembayaran Gagal. Saldo mungkin tidak cukup.", 'error');
                 }
@@ -82,8 +108,95 @@ export default function PaymentModal({ isOpen, onClose, campaignId, prefilledAmo
                 setLoading(false);
             }
         } else {
-            Swal.fire('Info', "Metode pembayaran ini belum tersedia. Silakan gunakan Saldo Kebaikan (Simulasi).", 'info');
+            // MANUAL PAYMENT (BANK/QRIS) - Supports Guest
+            if (!user && (!guestName || !guestPhone)) {
+                Swal.fire('Data Belum Lengkap', 'Silakan isi Nama dan Nomor HP untuk verifikasi manual.', 'warning');
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const payload = {
+                    amount,
+                    campaignId,
+                    prayer: finalPrayer,
+                    name: user ? user.name : (guestName || "Hamba Allah"),
+                    contact: user ? user.email : guestPhone
+                };
+
+                const res = await fetch('http://localhost:3001/donations/guest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    setDonationId(data.id);
+                    if (method === 'BANK') {
+                        // Success toast for record created
+                        Toast.fire({
+                            icon: 'success',
+                            title: 'Data donasi tercatat! Silakan konfirmasi via WA.'
+                        });
+                        // WA Confirmation link
+                        const waMsg = `Halo Admin MataDonasi, saya ${payload.name} konfirmasi donasi Rp ${amount.toLocaleString('id-ID')}.\n\nDoa: ${finalPrayer || '-'}\n\nMohon verifikasi ya. Terima kasih!`;
+                        const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(waMsg)}`;
+                        window.open(waUrl, '_blank');
+                    } else if (method === 'QRIS') {
+                        // Mock QRIS
+                        await Swal.fire({
+                            title: 'Scan QRIS',
+                            text: 'Silakan scan QRIS dan bayar Rp ' + amount.toLocaleString('id-ID'),
+                            imageUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=MATADONASI-MOCK-PAYMENT',
+                            imageWidth: 250,
+                            imageHeight: 250,
+                            imageAlt: 'QRIS Code',
+                            confirmButtonText: 'Selesai Bayar & Konfirmasi Admin'
+                        });
+                        const waMsg = `Halo Admin, saya sudah bayar via QRIS senilai Rp ${amount.toLocaleString('id-ID')}. - ${payload.name}`;
+                        window.open(`https://wa.me/6281234567890?text=${encodeURIComponent(waMsg)}`, '_blank');
+                    }
+                    setStatus('SUCCESS');
+                } else {
+                    Swal.fire('Gagal', 'Gagal memproses donasi manual.', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                setLoading(false);
+            }
         }
+    };
+
+    const handleSavePrayer = async () => {
+        if (!donationId) return;
+        setLoading(true);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`http://localhost:3001/donations/${donationId}/prayer`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                },
+                body: JSON.stringify({ prayer: finalPrayer })
+            });
+
+            if (res.ok) {
+                await Swal.fire('Tersimpan', 'Doamu telah dikirim dan akan muncul setelah konfirmasi admin.', 'success');
+                handleComplete();
+            }
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleComplete = () => {
+        onClose();
+        window.location.reload();
     };
 
     if (!isOpen) return null;
@@ -92,93 +205,195 @@ export default function PaymentModal({ isOpen, onClose, campaignId, prefilledAmo
         <div className={styles.overlay} onClick={onClose}>
             <div className={styles.modal} onClick={e => e.stopPropagation()}>
                 <div className={styles.header}>
-                    <h3 className={styles.title}>Konfirmasi Donasi</h3>
+                    <h3 className={styles.title}>{status === 'INPUT' ? 'Konfirmasi Donasi' : 'Donasi Tercatat!'}</h3>
                     <button className={styles.closeBtn} onClick={onClose}><X size={20} /></button>
                 </div>
 
                 <div className={styles.content}>
-                    <p style={{ marginBottom: 20, fontSize: 14, color: '#666' }}>
-                        Untuk: <strong>{campaignTitle}</strong>
-                    </p>
+                    {status === 'INPUT' ? (
+                        <>
+                            <p style={{ marginBottom: 20, fontSize: 14, color: '#666' }}>
+                                Untuk: <strong>{campaignTitle}</strong>
+                            </p>
 
-                    <h4 className={styles.sectionTitle}>Nominal Donasi</h4>
-                    <div className={styles.amountInputContainer}>
-                        <span className={styles.currency}>Rp</span>
-                        <input
-                            type="text"
-                            className={styles.amountInput}
-                            value={amount ? amount.toLocaleString('id-ID') : ''}
-                            onChange={(e) => {
-                                const val = e.target.value.replace(/[^0-9]/g, '');
-                                setAmount(val ? parseInt(val) : 0);
-                            }}
-                            placeholder="0"
-                        />
-                    </div>
-
-                    <h4 className={styles.sectionTitle}>Metode Pembayaran</h4>
-                    <div className={styles.methods}>
-                        {/* Fake Money Wallet */}
-                        <div
-                            className={`${styles.methodCard} ${method === 'WALLET' ? styles.selected : ''}`}
-                            onClick={() => setMethod('WALLET')}
-                        >
-                            <div className={styles.methodIcon} style={{ background: '#d1fae5', color: '#10B981' }}>
-                                <Wallet size={20} />
+                            <h4 className={styles.sectionTitle}>Nominal Donasi</h4>
+                            <div className={styles.amountInputContainer}>
+                                <span className={styles.currency}>Rp</span>
+                                <input
+                                    type="text"
+                                    className={styles.amountInput}
+                                    value={amount ? amount.toLocaleString('id-ID') : ''}
+                                    onChange={(e) => {
+                                        const val = e.target.value.replace(/[^0-9]/g, '');
+                                        setAmount(val ? parseInt(val) : 0);
+                                    }}
+                                    placeholder="0"
+                                />
                             </div>
-                            <div className={styles.methodInfo}>
-                                <div className={styles.methodName}>Saldo Kebaikan</div>
-                                <div className={styles.methodDesc}>
-                                    Saldo: {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(balance)}
+
+                            {!user && (method === 'BANK' || method === 'QRIS') && (
+                                <div style={{ marginBottom: '24px' }}>
+                                    <h4 className={styles.sectionTitle}>Data Donatur (Guest)</h4>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                        <input
+                                            type="text"
+                                            placeholder="Nama Lengkap"
+                                            className={styles.amountInput}
+                                            style={{ fontSize: '14px', padding: '12px' }}
+                                            value={guestName}
+                                            onChange={(e) => setGuestName(e.target.value)}
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="No. WhatsApp"
+                                            className={styles.amountInput}
+                                            style={{ fontSize: '14px', padding: '12px' }}
+                                            value={guestPhone}
+                                            onChange={(e) => setGuestPhone(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            <h4 className={styles.sectionTitle}>Metode Pembayaran</h4>
+                            <div className={styles.methods}>
+                                {user && (
+                                    <div
+                                        className={`${styles.methodCard} ${method === 'WALLET' ? styles.selected : ''}`}
+                                        onClick={() => setMethod('WALLET')}
+                                    >
+                                        <div className={styles.methodIcon} style={{ background: '#d1fae5', color: '#10B981' }}>
+                                            <Wallet size={20} />
+                                        </div>
+                                        <div className={styles.methodInfo}>
+                                            <div className={styles.methodName}>Saldo Kebaikan</div>
+                                            <div className={styles.methodDesc}>
+                                                Saldo: {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(balance)}
+                                            </div>
+                                        </div>
+                                        {method === 'WALLET' && <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#10B981' }}></div>}
+                                    </div>
+                                )}
+
+                                <div
+                                    className={`${styles.methodCard} ${method === 'QRIS' ? styles.selected : ''}`}
+                                    onClick={() => { setMethod('QRIS'); if (!user && method === 'WALLET') setMethod('QRIS'); }}
+                                >
+                                    <div className={styles.methodIcon}>
+                                        <CreditCard size={20} />
+                                    </div>
+                                    <div className={styles.methodInfo}>
+                                        <div className={styles.methodName}>QRIS (Gopay/OVO/Dana)</div>
+                                        <div className={styles.methodDesc}>Scan kode QR</div>
+                                    </div>
+                                    {method === 'QRIS' && <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#10B981' }}></div>}
+                                </div>
+
+                                <div
+                                    className={`${styles.methodCard} ${method === 'BANK' ? styles.selected : ''}`}
+                                    onClick={() => { setMethod('BANK'); if (!user && method === 'WALLET') setMethod('BANK'); }}
+                                >
+                                    <div className={styles.methodIcon} style={method === 'BANK' ? { background: '#dbeafe', color: '#1d4ed8' } : {}}>
+                                        <Banknote size={20} />
+                                    </div>
+                                    <div className={styles.methodInfo}>
+                                        <div className={styles.methodName}>Transfer Bank (Manual)</div>
+                                        <div className={styles.methodDesc}>BCA, Mandiri, BNI, BRI</div>
+                                    </div>
+                                    {method === 'BANK' && <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#1d4ed8' }}></div>}
                                 </div>
                             </div>
-                            {method === 'WALLET' && <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#10B981' }}></div>}
+
+                            {method === 'BANK' && (
+                                <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '20px', marginTop: '20px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                                        <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>BANK BCA</span>
+                                        <span style={{ fontSize: '11px', padding: '2px 8px', background: '#dbeafe', color: '#1d4ed8', borderRadius: '4px', fontWeight: 700 }}>VERIFIKASI MANUAL</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <div>
+                                            <div style={{ fontSize: '18px', fontWeight: 800, color: '#1e293b', letterSpacing: '1px' }}>123-456-7890</div>
+                                            <div style={{ fontSize: '12px', color: '#64748b' }}>a.n. Yayasan Mata Donasi</div>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                navigator.clipboard.writeText('1234567890');
+                                                Toast.fire({
+                                                    icon: 'success',
+                                                    title: 'Nomor rekening berhasil disalin! Siap transfer. 👍'
+                                                });
+                                            }}
+                                            style={{ padding: '8px 12px', background: 'white', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                                        >
+                                            Salin
+                                        </button>
+                                    </div>
+                                    <p style={{ marginTop: '12px', fontSize: '11px', color: '#94a3b8', lineHeight: 1.5 }}>
+                                        * Silakan lakukan transfer tepat ke rekening di atas, lalu kirim bukti transfer melalui tombol "Konfirmasi WA" setelah ini.
+                                    </p>
+                                </div>
+                            )}
+
+                            <button
+                                className={styles.payBtn}
+                                onClick={handlePay}
+                                disabled={loading}
+                                style={method === 'BANK' ? { background: '#1d4ed8' } : {}}
+                            >
+                                {loading ? 'Memproses...' : (
+                                    <>
+                                        {method === 'BANK' ? 'Sudah Transfer? Konfirmasi WA' : 'Bayar Sekarang'} <ArrowRight size={18} />
+                                    </>
+                                )}
+                            </button>
+
+                            {method === 'WALLET' && balance < amount && (
+                                <p style={{ color: '#ef4444', fontSize: 12, marginTop: 10, textAlign: 'center' }}>
+                                    Saldo tidak cukup. Silakan Top Up di menu navbar.
+                                </p>
+                            )}
+                        </>
+                    ) : (
+                        <div style={{ textAlign: 'center', padding: '10px 0' }}>
+                            <div style={{ width: 80, height: 80, background: '#d1fae5', borderRadius: '50%', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+                                <Heart size={40} fill="currentColor" />
+                            </div>
+                            <h4 style={{ fontSize: 20, fontWeight: 800, marginBottom: 10 }}>Terima Kasih, Orang Baik!</h4>
+                            <p style={{ color: '#666', fontSize: 14, marginBottom: 25 }}>
+                                Donasi sebesar <strong>Rp {amount.toLocaleString('id-ID')}</strong> berhasil dikirimkan.
+                            </p>
+
+                            <div style={{ textAlign: 'left', background: '#f9f9f9', padding: 20, borderRadius: 12, border: '1px solid #eee' }}>
+                                <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#333' }}>Tulis Doa atau Dukungan</label>
+                                <textarea
+                                    className={styles.prayerInput}
+                                    placeholder="Tulis doa atau dukunganmu di sini..."
+                                    value={finalPrayer}
+                                    onChange={(e) => setFinalPrayer(e.target.value)}
+                                    rows={4}
+                                    style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #ddd', fontSize: 14, fontFamily: 'inherit', resize: 'none', marginBottom: 10 }}
+                                />
+                                <p style={{ fontSize: 11, color: '#999', lineHeight: 1.4 }}>
+                                    * Doa Anda akan ditampilkan di kolom "Doa-doa Orang Baik" setelah dikonfirmasi oleh admin (untuk menghindari pesan spam/negatif).
+                                </p>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: 12, marginTop: 25 }}>
+                                <button
+                                    onClick={handleSavePrayer}
+                                    disabled={loading}
+                                    style={{ flex: 2, padding: '14px', background: '#10B981', color: 'white', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer' }}
+                                >
+                                    {loading ? 'Menyimpan...' : 'Kirim Doa'}
+                                </button>
+                                <button
+                                    onClick={handleComplete}
+                                    style={{ flex: 1, padding: '14px', background: 'white', color: '#666', border: '1px solid #ddd', borderRadius: 10, fontWeight: 600, cursor: 'pointer' }}
+                                >
+                                    Lewati
+                                </button>
+                            </div>
                         </div>
-
-                        {/* Other Methods */}
-                        <div
-                            className={`${styles.methodCard} ${method === 'QRIS' ? styles.selected : ''}`}
-                            onClick={() => setMethod('QRIS')}
-                        >
-                            <div className={styles.methodIcon}>
-                                <CreditCard size={20} />
-                            </div>
-                            <div className={styles.methodInfo}>
-                                <div className={styles.methodName}>QRIS (Gopay/OVO/Dana)</div>
-                                <div className={styles.methodDesc}>Scan kode QR</div>
-                            </div>
-                        </div>
-
-                        <div
-                            className={`${styles.methodCard} ${method === 'BANK' ? styles.selected : ''}`}
-                            onClick={() => setMethod('BANK')}
-                        >
-                            <div className={styles.methodIcon}>
-                                <Banknote size={20} />
-                            </div>
-                            <div className={styles.methodInfo}>
-                                <div className={styles.methodName}>Transfer Bank</div>
-                                <div className={styles.methodDesc}>BCA, Mandiri, BNI, BRI</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button
-                        className={styles.payBtn}
-                        onClick={handlePay}
-                        disabled={loading}
-                    >
-                        {loading ? 'Memproses...' : (
-                            <>
-                                Bayar Sekarang <ArrowRight size={18} />
-                            </>
-                        )}
-                    </button>
-
-                    {method === 'WALLET' && balance < amount && (
-                        <p style={{ color: '#ef4444', fontSize: 12, marginTop: 10, textAlign: 'center' }}>
-                            Saldo tidak cukup. Silakan Top Up di menu navbar.
-                        </p>
                     )}
                 </div>
             </div>

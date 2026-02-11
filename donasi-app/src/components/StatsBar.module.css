@@ -7,14 +7,21 @@
 }
 
 .bar {
-    background: var(--secondary);
-    border-radius: var(--radius-lg);
-    padding: 30px;
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+    border-radius: 24px;
+    padding: 32px;
     display: flex;
     justify-content: space-around;
     align-items: center;
-    box-shadow: 0 10px 30px rgba(245, 124, 0, 0.3);
+    box-shadow: 0 20px 40px rgba(245, 124, 0, 0.25);
     color: white;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.bar:hover {
+    transform: translateY(-5px);
 }
 
 .item {
@@ -47,6 +54,19 @@
 .label {
     font-size: 14px;
     opacity: 0.9;
+}
+
+.todayBadge {
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    font-weight: 600;
 }
 
 .divider {

@@ -144,6 +144,19 @@
     font-size: 18px;
 }
 
+.amenBadge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff1f2;
+    color: #e11d48;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 .navButton {
     position: absolute;
     width: 48px;

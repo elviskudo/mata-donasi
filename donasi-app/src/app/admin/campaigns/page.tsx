@@ -15,7 +15,8 @@ import {
     Filter,
     ArrowLeft,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    Clock
 } from 'lucide-react';
 import { Alert, Toast } from '@/utils/swal';
 import styles from '../dashboard/dashboard.module.css';
@@ -45,6 +46,7 @@ interface Campaign {
     isLive?: boolean;
     imageUrl?: string;
     liveMediaUrl?: string;
+    updates?: { activityDate: string }[];
 }
 
 export default function AdminCampaignsPage() {
@@ -58,8 +60,49 @@ export default function AdminCampaignsPage() {
     // Update Feature
     const [modalTab, setModalTab] = useState<'info' | 'update'>('info');
     const [updateForm, setUpdateForm] = useState({ title: '', content: '', videoUrl: '' });
+    const [countdown, setCountdown] = useState('');
 
     const router = useRouter();
+
+    const lastUpdateDate = selectedCampaign?.updates?.[0]?.activityDate
+        ? new Date(selectedCampaign.updates[0].activityDate)
+        : null;
+
+    const cooldownTarget = lastUpdateDate
+        ? new Date(lastUpdateDate.getTime() + 24 * 60 * 60 * 1000)
+        : null;
+
+    const isCooldownActive = cooldownTarget
+        ? cooldownTarget > new Date()
+        : false;
+
+    useEffect(() => {
+        let timer: any;
+        if (editModalOpen && modalTab === 'update' && isCooldownActive && cooldownTarget) {
+            const updateTimer = () => {
+                const now = new Date();
+                const diff = cooldownTarget.getTime() - now.getTime();
+
+                if (diff <= 0) {
+                    setCountdown('');
+                    return;
+                }
+
+                const h = Math.floor(diff / (1000 * 60 * 60));
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                setCountdown(`${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`);
+            };
+
+            updateTimer();
+            timer = setInterval(updateTimer, 1000);
+        }
+
+        return () => {
+            if (timer) clearInterval(timer);
+        };
+    }, [editModalOpen, modalTab, isCooldownActive, cooldownTarget]);
 
     useEffect(() => {
         const checkAuth = () => {
@@ -106,7 +149,8 @@ export default function AdminCampaignsPage() {
 
     const handleEdit = (camp: Campaign) => {
         setSelectedCampaign(camp);
-        setModalTab('info'); // Reset tab
+        // If has donations, default to 'update' tab, otherwise 'info'
+        setModalTab(camp.currentAmount > 0 ? 'update' : 'info');
         setUpdateForm({ title: '', content: '', videoUrl: '' }); // Reset form
         setEditModalOpen(true);
     };
@@ -254,8 +298,8 @@ export default function AdminCampaignsPage() {
                     <a href="/admin/campaigns" className={`${styles.navItem} ${styles.navItemActive}`}>
                         <HandHeart size={20} /> Kampanye
                     </a>
-                    <a href="#" className={styles.navItem}>
-                        <Users size={20} /> Donatur
+                    <a href="/admin/donors" className={styles.navItem}>
+                        <Users size={20} /> Donatur & Doa
                     </a>
                     <a href="#" className={styles.navItem}>
                         <Settings size={20} /> Pengaturan
@@ -350,17 +394,41 @@ export default function AdminCampaignsPage() {
                                             {formatToIDR(Math.max(0, camp.targetAmount - camp.currentAmount))}
                                         </td>
                                         <td>
-                                            <span className={styles.badgeActive}>
-                                                {camp.status || 'Aktif'}
-                                            </span>
+                                            {(() => {
+                                                const createdAt = new Date(camp.createdAt);
+                                                const now = new Date();
+                                                const diffTime = Math.abs(now.getTime() - createdAt.getTime());
+                                                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                                                if (diffDays > 50 && camp.currentAmount < (camp.targetAmount * 0.1)) {
+                                                    return (
+                                                        <span className={`${styles.badge} ${styles.badgeFailed}`}>
+                                                            Gagal
+                                                        </span>
+                                                    );
+                                                }
+
+                                                return (
+                                                    <span className={styles.badgeActive}>
+                                                        {camp.status || 'Aktif'}
+                                                    </span>
+                                                );
+                                            })()}
                                         </td>
                                         <td style={{ textAlign: 'right' }}>
                                             <div className={styles.actions} style={{ justifyContent: 'flex-end' }}>
                                                 <button
-                                                    onClick={() => !hasDonations && handleEdit(camp)}
-                                                    className={`${styles.editBtn} ${hasDonations ? styles.disabledBtn : ''}`}
-                                                    title={hasDonations ? "Tidak dapat mengedit kampanye yang sudah memiliki donasi" : "Edit"}
-                                                    disabled={hasDonations}
+                                                    onClick={() => router.push(`/admin/donors?campaignId=${camp.id}`)}
+                                                    className={styles.editBtn}
+                                                    title="Lihat Donatur & Doa"
+                                                    style={{ background: '#e0f2fe', color: '#0284c7' }}
+                                                >
+                                                    <Users size={16} />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleEdit(camp)}
+                                                    className={styles.editBtn}
+                                                    title="Edit Kampanye & Laporan"
                                                 >
                                                     <Edit size={16} />
                                                 </button>
@@ -470,21 +538,30 @@ export default function AdminCampaignsPage() {
 
                         {modalTab === 'info' ? (
                             <form onSubmit={handleUpdate}>
+                                {selectedCampaign.currentAmount > 0 && (
+                                    <div style={{ padding: '12px', background: '#FFF4E5', color: '#663C00', borderRadius: '8px', marginBottom: '20px', fontSize: '14px', border: '1px solid #FFEDD5' }}>
+                                        <strong>Kampanye Memiliki Donasi</strong>
+                                        <p style={{ margin: '4px 0 0 0' }}>Informasi utama kampanye ini dikunci demi transparansi. Silakan gunakan tab <strong>Laporan Harian</strong> untuk memberikan update kepada donatur.</p>
+                                    </div>
+                                )}
                                 <div className={styles.formField}>
                                     <label className={styles.statLabel}>Judul</label>
                                     <input
                                         className={styles.input}
                                         value={selectedCampaign.title}
                                         onChange={(e) => setSelectedCampaign({ ...selectedCampaign, title: e.target.value })}
+                                        disabled={selectedCampaign.currentAmount > 0}
+                                        style={selectedCampaign.currentAmount > 0 ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}}
                                     />
                                 </div>
                                 <div className={styles.formField}>
                                     <label className={styles.statLabel}>Deskripsi</label>
                                     <textarea
                                         className={styles.input}
-                                        style={{ height: '100px', resize: 'none', fontFamily: 'inherit' }}
+                                        style={{ height: '100px', resize: 'none', fontFamily: 'inherit', ...(selectedCampaign.currentAmount > 0 ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}) }}
                                         value={selectedCampaign.description}
                                         onChange={(e) => setSelectedCampaign({ ...selectedCampaign, description: e.target.value })}
+                                        disabled={selectedCampaign.currentAmount > 0}
                                     />
                                 </div>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -494,6 +571,8 @@ export default function AdminCampaignsPage() {
                                             className={styles.input}
                                             value={selectedCampaign.categoryDetail}
                                             onChange={(e) => setSelectedCampaign({ ...selectedCampaign, categoryDetail: e.target.value })}
+                                            disabled={selectedCampaign.currentAmount > 0}
+                                            style={selectedCampaign.currentAmount > 0 ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}}
                                         />
                                     </div>
                                     <div className={styles.formField}>
@@ -506,6 +585,8 @@ export default function AdminCampaignsPage() {
                                                 ...selectedCampaign,
                                                 targetAmount: parseFormattedNumeric(e.target.value)
                                             })}
+                                            disabled={selectedCampaign.currentAmount > 0}
+                                            style={selectedCampaign.currentAmount > 0 ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}}
                                         />
                                     </div>
                                 </div>
@@ -517,16 +598,43 @@ export default function AdminCampaignsPage() {
                                         placeholder="https://www.youtube.com/watch?v=..."
                                         value={selectedCampaign.liveMediaUrl || ''}
                                         onChange={(e) => setSelectedCampaign({ ...selectedCampaign, liveMediaUrl: e.target.value })}
+                                        disabled={selectedCampaign.currentAmount > 0}
+                                        style={selectedCampaign.currentAmount > 0 ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}}
                                     />
                                 </div>
 
                                 <div className={styles.modalActions}>
-                                    <button type="button" className={styles.cancelBtn} onClick={() => setEditModalOpen(false)}>Batal</button>
-                                    <button type="submit" className={styles.saveBtn}>Simpan Perubahan</button>
+                                    <button type="button" className={styles.cancelBtn} onClick={() => setEditModalOpen(false)}>Butuh Bantuan?</button>
+                                    {!selectedCampaign.currentAmount && (
+                                        <button type="submit" className={styles.saveBtn}>Simpan Perubahan</button>
+                                    )}
+                                    {selectedCampaign.currentAmount > 0 && (
+                                        <button type="button" onClick={() => setModalTab('update')} className={styles.saveBtn}>Ke Laporan Harian →</button>
+                                    )}
                                 </div>
                             </form>
                         ) : (
                             <form onSubmit={handleSendUpdate}>
+                                {isCooldownActive && (
+                                    <div style={{ padding: '12px', background: '#FEF2F2', color: '#991B1B', borderRadius: '8px', marginBottom: '20px', fontSize: '14px', border: '1px solid #FECACA' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                            <Clock size={16} />
+                                            <strong>Batas Update Tercapai</strong>
+                                        </div>
+                                        <p style={{ margin: '0 0 10px 0', opacity: 0.8 }}>Anda sudah mengirim kabar untuk kampanye ini. Sesuai kebijakan transparansi, Anda dapat mengirim laporan berikutnya 24 jam setelah laporan terakhir.</p>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(153, 27, 27, 0.05)', padding: '8px', borderRadius: '6px', border: '1px dashed rgba(153, 27, 27, 0.2)' }}>
+                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600, opacity: 0.7 }}>Reset Dalam</span>
+                                                <span style={{ fontSize: '18px', fontWeight: 800, fontFamily: 'monospace', letterSpacing: '1px' }}>{countdown}</span>
+                                            </div>
+                                            <div style={{ height: '24px', width: '1px', background: 'rgba(153, 27, 27, 0.2)' }}></div>
+                                            <p style={{ fontSize: '12px', margin: 0, lineHeight: 1.4 }}>
+                                                Update Terakhir: <br />
+                                                <strong>{lastUpdateDate?.toLocaleString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
                                 <div className={styles.formField}>
                                     <label className={styles.statLabel}>Judul Kabar</label>
                                     <input
@@ -535,6 +643,8 @@ export default function AdminCampaignsPage() {
                                         value={updateForm.title}
                                         onChange={(e) => setUpdateForm({ ...updateForm, title: e.target.value })}
                                         required
+                                        disabled={isCooldownActive}
+                                        style={isCooldownActive ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}}
                                     />
                                 </div>
                                 <div className={styles.formField}>
@@ -542,10 +652,11 @@ export default function AdminCampaignsPage() {
                                     <textarea
                                         className={styles.input}
                                         placeholder="Ceritakan perkembangan terbaru..."
-                                        style={{ height: '100px', resize: 'none', fontFamily: 'inherit' }}
+                                        style={{ height: '100px', resize: 'none', fontFamily: 'inherit', ...(isCooldownActive ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}) }}
                                         value={updateForm.content}
                                         onChange={(e) => setUpdateForm({ ...updateForm, content: e.target.value })}
                                         required
+                                        disabled={isCooldownActive}
                                     />
                                 </div>
                                 <div className={styles.formField}>
@@ -555,11 +666,15 @@ export default function AdminCampaignsPage() {
                                         placeholder="https://youtube.com/..."
                                         value={updateForm.videoUrl}
                                         onChange={(e) => setUpdateForm({ ...updateForm, videoUrl: e.target.value })}
+                                        disabled={isCooldownActive}
+                                        style={isCooldownActive ? { background: '#f5f5f5', cursor: 'not-allowed' } : {}}
                                     />
                                 </div>
                                 <div className={styles.modalActions}>
                                     <button type="button" className={styles.cancelBtn} onClick={() => setEditModalOpen(false)}>Batal</button>
-                                    <button type="submit" className={styles.saveBtn}>Kirim Laporan</button>
+                                    {!isCooldownActive && (
+                                        <button type="submit" className={styles.saveBtn}>Kirim Laporan</button>
+                                    )}
                                 </div>
                             </form>
                         )}

@@ -125,6 +125,13 @@
     background: #f9f9f9;
 }
 
+.selectedChip {
+    background: #ecfdf5 !important;
+    border-color: #10B981 !important;
+    color: #10B981 !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
 .separator {
     display: flex;
     align-items: center;
