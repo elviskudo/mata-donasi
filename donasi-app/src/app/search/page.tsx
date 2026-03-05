@@ -70,7 +70,7 @@ function SearchResults() {
         fetchCampaigns();
     }, []);
 
-    const filteredCampaigns = campaigns.filter(c => {
+    const sortedCampaigns = campaigns.filter(c => {
         // Filter by Search Term
         const matchesSearch = c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
             c.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -86,7 +86,6 @@ function SearchResults() {
             } else if (selectedType === 'Galang Dana') {
                 matchesType = c.category === 'GALANG_DANA';
             } else if (selectedType === 'Mendesak') {
-                // Logic for 'Mendesak' - for now check category detail
                 matchesType = c.categoryDetail === 'Mendesak';
             } else {
                 matchesType = c.categoryDetail?.toLowerCase() === selectedType.toLowerCase();
@@ -105,7 +104,33 @@ function SearchResults() {
         if (maxDays && daysLeft > parseInt(maxDays)) matchesDeadline = false;
 
         return matchesSearch && matchesType && matchesDeadline;
+    }).sort((a, b) => {
+        const currentA = Number(a.currentAmount || 0);
+        const targetA = Number(a.targetAmount || 0);
+        const isReachedA = targetA > 0 && currentA >= targetA;
+
+        const currentB = Number(b.currentAmount || 0);
+        const targetB = Number(b.targetAmount || 0);
+        const isReachedB = targetB > 0 && currentB >= targetB;
+
+        // 1. Put reached campaigns at the bottom
+        if (isReachedA && !isReachedB) return 1;
+        if (!isReachedA && isReachedB) return -1;
+
+        // 2. Sort by Highest currentAmount (Total Terkumpul Terbanyak)
+        if (currentB !== currentA) return currentB - currentA;
+
+        // 3. Sort by Shortest Deadline
+        if (a.deadline && b.deadline) {
+            return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
+        }
+        if (a.deadline) return -1;
+        if (b.deadline) return 1;
+
+        return 0;
     });
+
+    const filteredCampaigns = sortedCampaigns;
 
     return (
         <div className="container">
@@ -242,7 +267,7 @@ function SearchResults() {
                                             </div>
 
                                             <button className={`${styles.donateBtn} ${isZakat ? styles.btnZakat : ''}`}>
-                                                {isZakat ? 'Bayar Zakat' : 'Donasi'}
+                                                Donasi
                                             </button>
                                         </div>
                                     </Link>

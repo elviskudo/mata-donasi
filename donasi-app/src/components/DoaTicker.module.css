@@ -1,0 +1,74 @@
+.tickerContainer {
+    width: 100%;
+    background: #1e293b;
+    color: white;
+    padding: 12px 0;
+    overflow: hidden;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    border-top: 1px solid #334155;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.tickerWrapper {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    white-space: nowrap;
+}
+
+.tickerContent {
+    display: inline-flex;
+    animation: scroll 30s linear infinite;
+    /* Important: width needs to be fit-content to scroll correctly */
+    width: max-content;
+}
+
+.tickerItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 24px;
+    font-size: 14px;
+}
+
+.donorName {
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.amount {
+    color: #4ade80;
+    /* Green for money */
+    font-weight: 600;
+}
+
+.prayer {
+    font-style: italic;
+    color: #cbd5e1;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+.separator {
+    margin-left: 16px;
+    color: #475569;
+}
+
+@keyframes scroll {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+        /* Moves half the width (since we duplicated content) */
+    }
+}
+
+/* Pause on hover to let people read */
+.tickerContainer:hover .tickerContent {
+    animation-play-state: paused;
+}

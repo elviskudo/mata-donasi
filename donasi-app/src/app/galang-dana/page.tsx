@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronLeft, Upload, Heart, Hospital, Book, Users, Home, Info, ChevronDown, ArrowRight, FileText } from 'lucide-react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
@@ -27,16 +27,40 @@ export default function GalangDanaPage() {
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState({
         title: '',
+        campaignType: 'GALANG_DANA', // 'GALANG_DANA' | 'ZAKAT'
         targetType: 'Organisasi',
         category: 'Medis',
-        location: 'Bekasi, Jawa Barat',
+        location: '',
         targetAmount: '32.000.000',
         duration: '60',
         condition: '', // This will map to description
-        whatsapp: ''
+        whatsapp: '',
+        tags: [] as string[]
     });
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
+    const [isSearchingLocation, setIsSearchingLocation] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(async () => {
+            if (formData.location.length > 2) {
+                setIsSearchingLocation(true);
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${formData.location}&countrycodes=id&limit=5`);
+                    const data = await res.json();
+                    setLocationSuggestions(data);
+                } catch (err) {
+                    console.error("Location search failed", err);
+                } finally {
+                    setIsSearchingLocation(false);
+                }
+            } else {
+                setLocationSuggestions([]);
+            }
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [formData.location]);
 
     const targetChips = [
         'Rp. 1.000.000', 'Rp. 2.000.000', 'Rp. 4.000.000', 'Rp. 8.000.000',
@@ -45,12 +69,19 @@ export default function GalangDanaPage() {
     ];
 
     const categories = [
-        { id: 'medis', label: 'Bantuan Medis', icon: <Hospital size={32} /> },
-        { id: 'sosial', label: 'Bantuan Sosial', icon: <Users size={32} /> },
-        { id: 'pendidikan', label: 'Pendidikan', icon: <Book size={32} /> },
-        { id: 'bencana', label: 'Bencana Alam', icon: <Info size={32} /> },
-        { id: 'rumah-ibadah', label: 'Rumah Ibadah', icon: <Home size={32} /> },
-        { id: 'lainnya', label: 'Lainnya', icon: <Heart size={32} /> },
+        { id: 'Medis', label: 'Bantuan Medis', icon: <Hospital size={32} /> },
+        { id: 'Sosial', label: 'Bantuan Sosial', icon: <Users size={32} /> },
+        { id: 'Pendidikan', label: 'Pendidikan', icon: <Book size={32} /> },
+        { id: 'Bencana', label: 'Bencana Alam', icon: <Info size={32} /> },
+        { id: 'Rumah Ibadah', label: 'Rumah Ibadah', icon: <Home size={32} /> },
+        { id: 'Lainnya', label: 'Lainnya', icon: <Heart size={32} /> },
+    ];
+
+    const availableTags = [
+        { id: 'Mendesak', label: 'Mendesak', color: '#ef4444', bgColor: '#fee2e2' },
+        { id: 'Zakat-Fitrah', label: 'Zakat Fitrah', color: '#10b981', bgColor: '#ecfdf5' },
+        { id: 'Pilihan-Editor', label: 'Pilihan Editor', color: '#6366f1', bgColor: '#e0e7ff' },
+        { id: 'Penyaluran-Cepat', label: 'Penyaluran Cepat', color: '#f59e0b', bgColor: '#fffbeb' },
     ];
 
     const validateStep = (currentStep: number) => {
@@ -131,11 +162,10 @@ export default function GalangDanaPage() {
             deadline.setDate(deadline.getDate() + parseInt(formData.duration));
             data.append('deadline', deadline.toISOString());
 
-            // Map category to Enum if needed, or send as string if backend handles it (it expects specific enum)
-            // Enum: DONASI_UMUM, ZAKAT, GALANG_DANA.
-            // For now, mapping everything to GALANG_DANA as this is the "Galang Dana" page.
-            data.append('category', 'GALANG_DANA');
-            data.append('categoryDetail', formData.category); // Send the specific category (Medis, Sosial, etc.)
+            data.append('category', formData.campaignType);
+            data.append('categoryDetail', formData.category);
+            data.append('location', formData.location);
+            data.append('tags', formData.tags.join(','));
 
             // Hardcoded authorId for now (Default User)
             // You should fetch the actual user ID or use a known one.
@@ -211,23 +241,50 @@ export default function GalangDanaPage() {
             case 1:
                 return (
                     <>
-                        <h1 className={styles.stepTitle}>Formulir Galang Dana</h1>
+                        <h1 className={styles.stepTitle}>Buat Kampanye Baru</h1>
                         <p className={styles.stepDesc}>
-                            Isi detail kampanye Anda.
+                            Pilih tipe penggalangan dan isi detailnya secara transparan.
                         </p>
+
+                        <div className={styles.typeSelector}>
+                            <button
+                                className={`${styles.typeBtn} ${formData.campaignType === 'GALANG_DANA' ? styles.typeBtnActive : ''}`}
+                                onClick={() => setFormData({ ...formData, campaignType: 'GALANG_DANA' })}
+                            >
+                                <Heart size={20} /> Donasi Umum
+                            </button>
+                            <button
+                                className={`${styles.typeBtn} ${formData.campaignType === 'ZAKAT' ? styles.typeBtnActive : ''}`}
+                                onClick={() => setFormData({ ...formData, campaignType: 'ZAKAT' })}
+                            >
+                                <Info size={20} /> Program Zakat
+                            </button>
+                        </div>
 
                         <div className={styles.innerSection}>
                             <h2 className={styles.sectionTitle}>Tujuan</h2>
 
                             <div className={styles.formGroup}>
                                 <label className={styles.label}>Judul Kampanye</label>
-                                <input
-                                    type="text"
-                                    placeholder="Contoh: Bantuan Medis untuk Bu Ani"
-                                    className={styles.input}
-                                    value={formData.title || ''}
-                                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                />
+                                <div style={{ position: 'relative' }}>
+                                    <input
+                                        type="text"
+                                        placeholder="Contoh: Bantuan Medis untuk Bu Ani"
+                                        className={styles.input}
+                                        value={formData.title || ''}
+                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                    />
+                                    <div style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 4 }}>
+                                        {formData.tags.map(tag => {
+                                            const tagInfo = availableTags.find(t => t.id === tag);
+                                            return (
+                                                <span key={tag} style={{ fontSize: 10, padding: '2px 8px', borderRadius: 10, background: tagInfo?.bgColor, color: tagInfo?.color, fontWeight: 700 }}>
+                                                    {tagInfo?.label.split(' ')[0]}
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
                             </div>
 
                             <div className={styles.formGroup}>
@@ -246,40 +303,77 @@ export default function GalangDanaPage() {
                             </div>
 
                             <div className={styles.formGroup}>
-                                <label className={styles.label}>Kategori</label>
-                                <div className={styles.selectWrapper}>
-                                    <select
-                                        className={styles.select}
-                                        value={formData.category}
-                                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                    >
-                                        <option value="Medis">Medis</option>
-                                        <option value="Pendidikan">Pendidikan</option>
-                                        <option value="Sosial">Sosial</option>
-                                    </select>
-                                    <ChevronDown size={18} className={styles.selectIcon} />
+                                <label className={styles.label}>Pilih Badge / Tag Spesial</label>
+                                <div className={styles.badgeGrid}>
+                                    {availableTags.map(tag => (
+                                        <button
+                                            key={tag.id}
+                                            className={`${styles.badgeItem} ${formData.tags.includes(tag.id) ? styles.badgeItemActive : ''}`}
+                                            onClick={() => {
+                                                const newTags = formData.tags.includes(tag.id)
+                                                    ? formData.tags.filter(t => t !== tag.id)
+                                                    : [...formData.tags, tag.id];
+                                                setFormData({ ...formData, tags: newTags });
+                                            }}
+                                            style={{
+                                                borderColor: formData.tags.includes(tag.id) ? tag.color : '#eee',
+                                                color: formData.tags.includes(tag.id) ? tag.color : '#666',
+                                                background: formData.tags.includes(tag.id) ? tag.bgColor : 'white'
+                                            }}
+                                        >
+                                            {tag.label}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 
                             <div className={styles.formGroup}>
-                                <label className={styles.label}>Lokasi Penerima</label>
-                                <div className={styles.selectWrapper}>
+                                <label className={styles.label}>Kategori</label>
+                                <div className={styles.categoryChips}>
+                                    {categories.map(cat => (
+                                        <button
+                                            key={cat.id}
+                                            className={`${styles.catChip} ${formData.category === cat.id ? styles.catChipActive : ''}`}
+                                            onClick={() => setFormData({ ...formData, category: cat.id })}
+                                        >
+                                            {cat.icon}
+                                            <span>{cat.label}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className={styles.formGroup}>
+                                <label className={styles.label}>Lokasi Penerima (Google Maps Search)</label>
+                                <div className={styles.locationSearchWrapper}>
                                     <input
                                         type="text"
-                                        list="location-templates"
-                                        placeholder="Masukkan lokasi atau pilih dari template..."
-                                        className={styles.input}
+                                        placeholder="Cari Kota atau Daerah di Indonesia..."
+                                        className={styles.locationInput}
                                         value={formData.location || ''}
                                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                                     />
-                                    <datalist id="location-templates">
-                                        <option value="Bekasi, Jawa Barat" />
-                                        <option value="Jakarta Selatan, DKI Jakarta" />
-                                        <option value="Bandung, Jawa Barat" />
-                                        <option value="Surabaya, Jawa Timur" />
-                                        <option value="Medan, Sumatera Utara" />
-                                    </datalist>
-                                    <ChevronDown size={18} className={styles.selectIcon} />
+                                    {isSearchingLocation && (
+                                        <div style={{ position: 'absolute', right: '12px', top: '12px' }}>
+                                            <div className={styles.spinnerSmall}></div>
+                                        </div>
+                                    )}
+                                    {locationSuggestions.length > 0 && (
+                                        <div className={styles.locationSuggestions}>
+                                            {locationSuggestions.map((place, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className={styles.suggestion}
+                                                    onClick={() => {
+                                                        setFormData({ ...formData, location: place.display_name });
+                                                        setLocationSuggestions([]);
+                                                    }}
+                                                >
+                                                    {place.display_name}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

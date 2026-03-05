@@ -5,6 +5,9 @@ import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
+import { Role } from '@prisma/client';
 
 @Controller('campaigns')
 export class CampaignController {
@@ -32,12 +35,14 @@ export class CampaignController {
             ...createCampaignDto,
             targetAmount: Number(createCampaignDto.targetAmount),
             authorId: req.user.userId,
+            isLiveRequest: String(createCampaignDto.isLiveRequest) === 'true',
         };
 
         return this.campaignService.create(data);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.ADMIN) // Owner also passes due to RolesGuard logic
     @Post('admin/create')
     @UseInterceptors(FileFieldsInterceptor([
         { name: 'file', maxCount: 1 },
@@ -62,25 +67,25 @@ export class CampaignController {
             createCampaignDto.liveMediaUrl = `http://localhost:3001/uploads/campaigns/${files.liveFile[0].filename}`;
         }
 
-        // Logic: Admin creation = Auto activate Live Report for 2 weeks
-        const twoWeeks = 14 * 24 * 60 * 60 * 1000;
-        const liveEndDate = new Date(Date.now() + twoWeeks);
-
+        // Logic: Admin creation = Auto activate Live Report if requested
         const data = {
             ...createCampaignDto,
             targetAmount: Number(createCampaignDto.targetAmount),
             authorId: req.user.userId,
-            isLive: true,
-            liveEndDate: liveEndDate,
+            isLiveRequest: String(createCampaignDto.isLiveRequest) === 'true',
             liveMediaUrl: createCampaignDto.liveMediaUrl,
+            status: 'ACTIVE' as any,
         };
+
+        console.log("Controller mapped data:", JSON.stringify(data, null, 2));
 
         return this.campaignService.create(data);
     }
 
     @Get()
-    findAll() {
-        return this.campaignService.findAll();
+    findAll(@Req() req: any) {
+        const type = req.query.type as string;
+        return this.campaignService.findAll(type);
     }
 
     @Get('hero')
@@ -109,13 +114,15 @@ export class CampaignController {
         return this.campaignService.findOne(id);
     }
 
-    @UseGuards(JwtAuthGuard)
-    @Post(':id') // Using POST for update to simplify FormData handling if needed, or use PATCH
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.ADMIN) // Only Admin/Owner can update campaigns arbitrarily via this endpoint (or create a separate one for users)
+    @Post(':id')
     update(@Param('id') id: string, @Body() data: any) {
         return this.campaignService.update(id, data);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.ADMIN)
     @Post(':id/updates')
     async addUpdate(@Param('id') id: string, @Body() data: { title: string, content: string, videoUrl?: string }) {
         try {
@@ -125,13 +132,21 @@ export class CampaignController {
         }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.ADMIN)
     @Post(':id/delete')
     remove(@Param('id') id: string) {
         return this.campaignService.remove(id);
     }
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.ADMIN)
     @Get(':id/debug-reset-limit')
     async debugResetLimit(@Param('id') id: string) {
         return this.campaignService.debugResetDailyLimit(id);
+    }
+    @Get(':id/transparency')
+    async getTransparency(@Param('id') id: string) {
+        return this.campaignService.getTransparencyReport(id);
     }
 }

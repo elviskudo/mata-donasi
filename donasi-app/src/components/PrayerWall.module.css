@@ -136,8 +136,14 @@
 }
 
 .aminBtn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: #f59e0b;
+    color: #f59e0b;
+}
+
+.aminBtnActive {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #f59e0b;
 }
 
 .handsIcon {

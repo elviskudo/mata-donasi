@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
     LayoutDashboard,
+    ChevronDown,
     HandHeart,
     Settings,
     LogOut,
@@ -14,9 +15,12 @@ import {
     Check,
     X,
     Wallet,
-    MessageSquare
+    MessageSquare,
+    Banknote,
+    CreditCard,
+    Clock
 } from 'lucide-react';
-import styles from '../dashboard/dashboard.module.css'; // Reusing dashboard styles
+import styles from './donors.module.css';
 import { Alert, Toast } from '@/utils/swal';
 import { triggerSuccessConfetti } from '@/utils/confetti';
 import Swal from 'sweetalert2';
@@ -58,11 +62,19 @@ function AdminDonorsContent() {
             const isAdmin = localStorage.getItem('isAdminLoggedIn');
             const token = localStorage.getItem('token');
             const storedAdmin = localStorage.getItem('admin_user');
-            if (!isAdmin || !token) {
+
+            if (!isAdmin || !token || !storedAdmin) {
                 router.push('/admin/login');
                 return false;
             }
-            if (storedAdmin) setAdminUser(JSON.parse(storedAdmin));
+
+            const user = JSON.parse(storedAdmin);
+            if (user.role !== 'ADMIN' && user.role !== 'OWNER' && user.role !== 'MANAJEMEN') {
+                router.push('/admin/login');
+                return false;
+            }
+
+            setAdminUser(user);
             return true;
         };
         checkAuth();
@@ -70,6 +82,14 @@ function AdminDonorsContent() {
 
     const [currentPage, setCurrentPage] = useState(1);
     const ITEMS_PER_PAGE = 5;
+
+    // Filter States for Donors
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [donorFilters, setDonorFilters] = useState({
+        paymentStatus: 'all',
+        prayerStatus: 'all',
+        sort: 'newest'
+    });
 
     // Fetch Data based on view
     useEffect(() => {
@@ -117,31 +137,99 @@ function AdminDonorsContent() {
         }
     };
 
-    const handleVerifyDonation = async (don: Donation, isPrayerApproved: boolean) => {
-        const { value: editedPrayer } = await Swal.fire({
-            title: isPrayerApproved ? 'Terima Donasi & Doa' : 'Terima Donasi (Sembunyikan Doa)',
+    const handleVerifyDonation = async (don: Donation, isApproved: boolean) => {
+        if (!isApproved) {
+            const confirmReject = await Swal.fire({
+                title: 'Tolak Donasi & Doa?',
+                html: `
+                    <div style="text-align: left; font-size: 14px; padding: 25px 5px;">
+                        <div style="display: grid; grid-template-columns: 100px 1fr; gap: 8px; margin-bottom: 20px; background: #fff5f5; padding: 15px; border-radius: 12px; border: 1px solid #fee2e2;">
+                            <span style="color: #666;">Donatur:</span>
+                            <span style="font-weight: 700; color: #1a1a1a;">${don.user?.name || don.guestName || 'Hamba Allah'}</span>
+                            <span style="color: #666;">Nominal:</span>
+                            <span style="font-weight: 700; color: #dc2626;">Rp ${Number(don.amount).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div style="background: #fff; padding: 12px; border-radius: 10px; border: 1px dashed #ef4444; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="font-size: 20px;">⚠️</span>
+                            <p style="color: #ef4444; margin: 0; font-weight: 500; line-height: 1.4;">
+                                Dengan menolak, dana akan dikembalikan ke user (jika via saldo) dan doa tidak akan ditampilkan secara publik.
+                            </p>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Tolak & Refund',
+                confirmButtonColor: '#ef4444',
+                cancelButtonText: 'Batal'
+            });
+
+            if (confirmReject.isConfirmed) {
+                try {
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(`http://localhost:3001/donations/${don.id}/verify`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            paymentStatus: 'FAILED',
+                            prayerStatus: 'REJECTED'
+                        })
+                    });
+
+                    if (res.ok) {
+                        Swal.fire('Ditolak', 'Donasi telah ditolak dan dana dikembalikan (jika saldo).', 'success');
+                        if (campaignId) fetchDonations(campaignId);
+                    } else {
+                        Swal.fire('Error', 'Gagal memproses penolakan', 'error');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    Swal.fire('Error', 'Network error', 'error');
+                }
+            }
+            return;
+        }
+
+        // --- ACCEPT LOGIC ---
+        const { value: confirmAccept } = await Swal.fire({
+            title: 'Terima Donasi & Doa',
             html: `
-                <div style="text-align: left; font-size: 14px;">
-                    <p><b>Nominal:</b> Rp ${Number(don.amount).toLocaleString('id-ID')}</p>
-                    <p><b>Donatur:</b> ${don.user?.name || don.guestName || 'Hamba Allah'}</p>
-                    <p><b>Kontak:</b> ${don.user?.email || don.guestPhone || '-'}</p>
-                    <hr/>
-                    <label><b>Review/Edit Doa (Opsional):</b></label>
-                    <textarea id="swal-input-prayer" class="swal2-textarea" style="width: 100%; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px;">${don.prayer || ''}</textarea>
-                    ${!isPrayerApproved ? '<p style="color: #ef4444; font-size: 12px;">* Doa akan di-set ke HIDDEN (DITOLAK) agar tidak muncul di publik.</p>' : ''}
+                <div style="text-align: left; font-size: 14px; padding: 25px 5px;">
+                    <div style="display: grid; grid-template-columns: 80px 1fr; gap: 8px; margin-bottom: 20px;">
+                        <span style="color: #666;">Nominal:</span>
+                        <span style="font-weight: 700; color: #059669;">Rp ${Number(don.amount).toLocaleString('id-ID')}</span>
+                        <span style="color: #666;">Donatur:</span>
+                        <span style="font-weight: 600; color: #1a1a1a;">${don.user?.name || don.guestName || 'Hamba Allah'}</span>
+                        <span style="color: #666;">Kontak:</span>
+                        <span style="color: #1a1a1a;">${don.user?.email || don.guestPhone || '-'}</span>
+                    </div>
+
+                    <div style="border-top: 2px solid #f1f5f9; margin: 15px 0; position: relative;">
+                        <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: white; padding: 0 10px; color: #94a3b8; font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">Review Doa</span>
+                    </div>
+
+                    <div style="margin-top: 25px;">
+                        <div style="background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; font-style: italic; color: #334155; line-height: 1.6; position: relative;">
+                            ${don.prayer ? `"${don.prayer}"` : '<div style="color: #ef4444; font-weight: 700; font-style: normal; font-size: 12px; text-align: center; padding: 10px;">⚠️ User tidak mengirimkan doa</div>'}
+                        </div>
+                        <p style="color: #64748b; font-size: 11px; margin-top: 12px; display: flex; align-items: center; gap: 6px;">
+                            <span style="color: #10b981;">●</span> 
+                            Tombol "Terima" akan mempublikasikan doa ini.
+                        </p>
+                    </div>
                 </div>
             `,
-            focusConfirm: false,
+            icon: 'info',
             showCancelButton: true,
-            confirmButtonText: isPrayerApproved ? 'Setujui & Publikasi' : 'Terima Duit Saja',
-            confirmButtonColor: isPrayerApproved ? '#10b981' : '#f59e0b',
-            cancelButtonText: 'Batal',
-            preConfirm: () => {
-                return (document.getElementById('swal-input-prayer') as HTMLTextAreaElement).value;
-            }
+            confirmButtonText: 'Ya, Terima & Publikasikan',
+            confirmButtonColor: '#10b981',
+            cancelButtonText: 'Batal'
         });
 
-        if (editedPrayer === undefined) return;
+        if (!confirmAccept) return;
 
         try {
             const token = localStorage.getItem('token');
@@ -153,13 +241,13 @@ function AdminDonorsContent() {
                 },
                 body: JSON.stringify({
                     paymentStatus: 'SUCCESS',
-                    prayerStatus: isPrayerApproved ? 'APPROVED' : 'REJECTED',
-                    prayer: editedPrayer
+                    prayerStatus: 'APPROVED'
+                    // We don't send editedPrayer anymore as it's read-only
                 })
             });
 
             if (res.ok) {
-                Toast.fire({ icon: 'success', title: 'Donasi berhasil diterima!' });
+                Toast.fire({ icon: 'success', title: 'Donasi & Doa berhasil diterima!' });
                 triggerSuccessConfetti();
                 if (campaignId) fetchDonations(campaignId);
             } else {
@@ -220,22 +308,69 @@ function AdminDonorsContent() {
     const totalAmount = donations.reduce((acc, curr) => acc + Number(curr.amount), 0);
     const pendingCount = donations.filter(d => d.paymentStatus === 'PENDING').length;
 
-    const filteredDonations = donations.filter(don => {
+    const filteredDonations = [...donations].filter(don => {
         const donorName = don.user?.name || don.guestName || '';
         const matchesSearch = donorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
             don.campaign.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
             (don.prayer && don.prayer.toLowerCase().includes(searchTerm.toLowerCase()));
 
+        // Active Tab logic is now redundant or can be mapped to filters if needed, but let's stick to filters
+        // If sticking to filters, check paymentStatus
+        let matchesPayment = true;
+        if (donorFilters.paymentStatus !== 'all') {
+            matchesPayment = don.paymentStatus === donorFilters.paymentStatus;
+        }
+
+        let matchesPrayer = true;
+        if (donorFilters.prayerStatus !== 'all') {
+            matchesPrayer = don.prayerStatus === donorFilters.prayerStatus;
+        }
+
+        // For backward compatibility on tab switch (if user used tab before filters are fully loaded)
         if (activeTab === 'pending') {
             return matchesSearch && don.paymentStatus === 'PENDING';
         }
-        return matchesSearch;
+
+        return matchesSearch && matchesPayment && matchesPrayer;
+    }).sort((a, b) => {
+        if (donorFilters.sort === 'newest') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        if (donorFilters.sort === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        if (donorFilters.sort === 'highest_amount') return Number(b.amount) - Number(a.amount);
+        if (donorFilters.sort === 'lowest_amount') return Number(a.amount) - Number(b.amount);
+        return 0;
     });
 
     // --- VIEW: CAMPAIGN LIST ---
-    const filteredCampaigns = campaigns.filter(c =>
+    const sortedCampaigns = [...campaigns].filter(c =>
         c.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    ).sort((a, b) => {
+        const aCurrent = Number(a.currentAmount || 0);
+        const aTarget = Number(a.targetAmount || 0);
+        const aReached = aCurrent >= aTarget;
+        const aDeadline = a.deadline ? new Date(a.deadline) : null;
+        const aExpired = aDeadline ? aDeadline < new Date() : false;
+        const aWithdrawn = a.status === 'WITHDRAWN';
+
+        const bCurrent = Number(b.currentAmount || 0);
+        const bTarget = Number(b.targetAmount || 0);
+        const bReached = bCurrent >= bTarget;
+        const bDeadline = b.deadline ? new Date(b.deadline) : null;
+        const bExpired = bDeadline ? bDeadline < new Date() : false;
+        const bWithdrawn = b.status === 'WITHDRAWN';
+
+        const aActionable = (aReached || aExpired) && !aWithdrawn;
+        const bActionable = (bReached || bExpired) && !bWithdrawn;
+
+        if (aActionable && !bActionable) return -1;
+        if (!aActionable && bActionable) return 1;
+
+        if (aWithdrawn && !bWithdrawn) return 1;
+        if (!aWithdrawn && bWithdrawn) return -1;
+
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+
+    const filteredCampaigns = sortedCampaigns;
 
     // --- PAGINATION LOGIC ---
     const currentData = campaignId ? filteredDonations : filteredCampaigns;
@@ -292,18 +427,55 @@ function AdminDonorsContent() {
                 </div>
 
                 <nav className={styles.nav}>
-                    <a href="/admin/dashboard" className={styles.navItem}>
-                        <LayoutDashboard size={20} /> Dashboard
-                    </a>
-                    <a href="/admin/campaigns" className={styles.navItem}>
-                        <HandHeart size={20} /> Kampanye
-                    </a>
-                    <a href="/admin/donors" className={`${styles.navItem} ${styles.navItemActive}`}>
-                        <Users size={20} /> Donatur & Doa
-                    </a>
-                    <a href="#" className={styles.navItem}>
-                        <Settings size={20} /> Pengaturan
-                    </a>
+                    <details className={styles.navDetails} open>
+                        <summary className={styles.navCategory}>Utama <ChevronDown size={14} /></summary>
+                        <div className={styles.navGroup}>
+                            <a href="/admin/dashboard" className={`${styles.navItem}`}>
+                                <LayoutDashboard size={20} /> Dashboard
+                            </a>
+                            {(adminUser?.role === 'ADMIN' || adminUser?.role === 'OWNER') && (
+                                <>
+                                    <a href="/admin/campaigns" className={`${styles.navItem}`}>
+                                        <HandHeart size={20} /> Kampanye
+                                    </a>
+                                    <a href="/admin/donors" className={`${styles.navItem} ${styles.navItemActive}`}>
+                                        <Users size={20} /> Donatur & Doa
+                                    </a>
+                                </>
+                            )}
+                        </div>
+                    </details>
+
+                    {(adminUser?.role === 'MANAJEMEN' || adminUser?.role === 'OWNER') && (
+                        <details className={styles.navDetails} open>
+                            <summary className={styles.navCategory}>Keuangan <ChevronDown size={14} /></summary>
+                            <div className={styles.navGroup}>
+                                <a href="/admin/disbursements" className={`${styles.navItem}`}>
+                                    <Banknote size={20} /> Dana Kampanye
+                                </a>
+                                <a href="/admin/wallet-withdrawals" className={`${styles.navItem}`}>
+                                    <CreditCard size={20} /> Tarik Saldo User
+                                </a>
+                                <a href="/admin/bank-queue" className={`${styles.navItem}`}>
+                                    <Clock size={20} /> Antrean Bank
+                                </a>
+                            </div>
+                        </details>
+                    )}
+
+                    <details className={styles.navDetails} open>
+                        <summary className={styles.navCategory}>Umum <ChevronDown size={14} /></summary>
+                        <div className={styles.navGroup}>
+                            {adminUser?.role === 'OWNER' && (
+                                <a href="/admin/team" className={`${styles.navItem}`}>
+                                    <Users size={20} /> Manajemen Tim
+                                </a>
+                            )}
+                            <a href="/admin/settings" className={`${styles.navItem}`}>
+                                <Settings size={20} /> Pengaturan
+                            </a>
+                        </div>
+                    </details>
                 </nav>
 
                 <button onClick={handleLogout} className={styles.logoutBtn}>
@@ -343,8 +515,8 @@ function AdminDonorsContent() {
                 </header>
 
                 {/* --- SEARCH & FILTER BAR --- */}
-                <div style={{ background: 'white', padding: '1rem', borderRadius: '1rem', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ position: 'relative', width: '100%', maxWidth: '400px' }}>
+                <div style={{ background: 'white', padding: '1rem', borderRadius: '1rem', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '1.5rem', display: 'flex', gap: '25px', alignItems: 'center' }}>
+                    <div style={{ position: 'relative', flex: 1 }}>
                         <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#999' }} size={18} />
                         <input
                             type="text"
@@ -354,38 +526,88 @@ function AdminDonorsContent() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
+                    {/* Only show 'activeTab' quick toggles if NOT filtering via advanced panel, or just hide them if we use advanced panel */}
                     {campaignId && (
-                        <div style={{ display: 'flex', gap: '0.5rem', background: '#f5f5f5', padding: '4px', borderRadius: '8px' }}>
-                            <button
-                                onClick={() => setActiveTab('all')}
-                                style={{
-                                    padding: '0.5rem 1rem', border: 'none', borderRadius: '6px',
-                                    background: activeTab === 'all' ? 'white' : 'transparent',
-                                    cursor: 'pointer', color: activeTab === 'all' ? '#0070f3' : '#666',
-                                    fontWeight: 600, fontSize: '0.85rem'
-                                }}
-                            >
-                                Semua
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('pending')}
-                                style={{
-                                    padding: '0.5rem 1rem', border: 'none', borderRadius: '6px',
-                                    background: activeTab === 'pending' ? 'white' : 'transparent',
-                                    cursor: 'pointer', color: activeTab === 'pending' ? '#ef4444' : '#666',
-                                    fontWeight: 600, fontSize: '0.85rem'
-                                }}
-                            >
-                                Konfirmasi {pendingCount > 0 && `(${pendingCount})`}
-                            </button>
-                        </div>
-                    )}
-                    {!campaignId && (
-                        <button style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.6rem 1rem', border: '1px solid #ddd', borderRadius: '0.5rem', background: 'white', color: '#666', cursor: 'pointer' }}>
+                        <button
+                            onClick={() => setIsFilterOpen(!isFilterOpen)}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.5rem',
+                                padding: '0.6rem 1rem',
+                                border: isFilterOpen ? '1px solid #00BA88' : '1px solid #ddd',
+                                borderRadius: '0.5rem',
+                                background: isFilterOpen ? '#f0fbf8' : 'white',
+                                color: isFilterOpen ? '#00BA88' : '#666',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s'
+                            }}
+                        >
                             <Filter size={16} /> Filter
                         </button>
                     )}
                 </div>
+
+                {/* Filter Panel (Only for Donations view) */}
+                {campaignId && isFilterOpen && (
+                    <div style={{ background: 'white', padding: '1rem', borderRadius: '1rem', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '1.5rem', border: '1px solid #eee' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                            <div>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: '#444' }}>Status Pembayaran</label>
+                                <select
+                                    value={donorFilters.paymentStatus}
+                                    onChange={(e) => {
+                                        setDonorFilters({ ...donorFilters, paymentStatus: e.target.value });
+                                        setActiveTab('all'); // Reset quick tab
+                                    }}
+                                    style={{ width: '100%', padding: '0.5rem', borderRadius: '0.5rem', border: '1px solid #ddd', outline: 'none', fontSize: '0.9rem' }}
+                                >
+                                    <option value="all">Semua Status</option>
+                                    <option value="PENDING">Menunggu (Pending)</option>
+                                    <option value="SUCCESS">Berhasil (Success)</option>
+                                    <option value="FAILED">Gagal / Ditolak</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: '#444' }}>Status Doa</label>
+                                <select
+                                    value={donorFilters.prayerStatus}
+                                    onChange={(e) => setDonorFilters({ ...donorFilters, prayerStatus: e.target.value })}
+                                    style={{ width: '100%', padding: '0.5rem', borderRadius: '0.5rem', border: '1px solid #ddd', outline: 'none', fontSize: '0.9rem' }}
+                                >
+                                    <option value="all">Semua Doa</option>
+                                    <option value="PENDING">Perlu Moderasi</option>
+                                    <option value="APPROVED">Ditampilkan</option>
+                                    <option value="REJECTED">Disembunyikan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: '#444' }}>Urutkan</label>
+                                <select
+                                    value={donorFilters.sort}
+                                    onChange={(e) => setDonorFilters({ ...donorFilters, sort: e.target.value })}
+                                    style={{ width: '100%', padding: '0.5rem', borderRadius: '0.5rem', border: '1px solid #ddd', outline: 'none', fontSize: '0.9rem' }}
+                                >
+                                    <option value="newest">Terbaru</option>
+                                    <option value="oldest">Terlama</option>
+                                    <option value="highest_amount">Donasi Terbesar</option>
+                                    <option value="lowest_amount">Donasi Terkecil</option>
+                                </select>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+                                <button
+                                    onClick={() => {
+                                        setDonorFilters({ paymentStatus: 'all', prayerStatus: 'all', sort: 'newest' });
+                                        setActiveTab('all');
+                                    }}
+                                    style={{ width: '100%', padding: '0.5rem', borderRadius: '0.5rem', border: '1px dashed #cfcfcf', background: 'transparent', color: '#666', fontSize: '0.9rem', cursor: 'pointer' }}
+                                >
+                                    Reset Filter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* --- CONDITIONAL CONTENT --- */}
 
@@ -440,17 +662,23 @@ function AdminDonorsContent() {
                                                 </td>
                                                 <td>
                                                     {(() => {
-                                                        const createdAt = new Date(camp.createdAt);
-                                                        const now = new Date();
-                                                        const diffTime = Math.abs(now.getTime() - createdAt.getTime());
-                                                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                                        const currentVal = Number(camp.currentAmount || 0);
+                                                        const targetVal = Number(camp.targetAmount || 0);
+                                                        const isTargetReached = currentVal >= targetVal;
+                                                        const isWithdrawn = camp.status === 'WITHDRAWN';
+                                                        const deadlineDate = camp.deadline ? new Date(camp.deadline) : null;
+                                                        const isExpired = deadlineDate ? deadlineDate < new Date() : false;
 
-                                                        if (diffDays > 50 && camp.currentAmount < (camp.targetAmount * 0.1)) {
-                                                            return (
-                                                                <span className={styles.badgeFailed}>
-                                                                    Gagal
-                                                                </span>
-                                                            );
+                                                        if (isWithdrawn) {
+                                                            return <span className={styles.badge} style={{ background: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0', fontWeight: 700 }}>Dana Sudah Dicairkan</span>;
+                                                        }
+
+                                                        if (isTargetReached) {
+                                                            return <span className={styles.badge} style={{ background: '#dcfce7', color: '#15803d', fontWeight: 700 }}>Target Tercapai</span>;
+                                                        }
+
+                                                        if (isExpired) {
+                                                            return <span className={styles.badge} style={{ background: '#fee2e2', color: '#dc2626', fontWeight: 700 }}>Target Tidak Terpenuhi</span>;
                                                         }
 
                                                         return (
@@ -555,7 +783,7 @@ function AdminDonorsContent() {
                                                             background: don.paymentStatus === 'SUCCESS' ? '#dcfce7' : don.paymentStatus === 'FAILED' ? '#fee2e2' : '#fff7e6',
                                                             color: don.paymentStatus === 'SUCCESS' ? '#15803d' : don.paymentStatus === 'FAILED' ? '#b91c1c' : '#fa8c16'
                                                         }}>
-                                                            {don.paymentStatus === 'SUCCESS' ? 'BERHASIL' : don.paymentStatus === 'FAILED' ? 'GAGAL' : 'PENDING'}
+                                                            {don.paymentStatus === 'SUCCESS' ? 'BERHASIL' : don.paymentStatus === 'FAILED' ? 'GAGAL / DITOLAK' : 'PENDING'}
                                                         </span>
                                                     </td>
                                                     <td style={{ textAlign: 'right' }}>
@@ -573,14 +801,46 @@ function AdminDonorsContent() {
                                                                     <button
                                                                         onClick={() => handleVerifyDonation(don, false)}
                                                                         className={styles.editBtn}
-                                                                        title="Terima Donasi tapi Sembunyikan Doa"
-                                                                        style={{ background: '#fff7e6', color: '#fa8c16', padding: '6px 12px', fontSize: '0.75rem', fontWeight: 700 }}
+                                                                        title="Tolak Donasi & Doa"
+                                                                        style={{ background: '#fee2e2', color: '#dc2626', padding: '6px 12px', fontSize: '0.75rem', fontWeight: 700 }}
                                                                     >
-                                                                        MODERASI
+                                                                        TOLAK
                                                                     </button>
                                                                 </>
+                                                            ) : don.paymentStatus === 'FAILED' ? (
+                                                                <span style={{ color: '#ef4444', fontSize: '0.8rem', fontStyle: 'italic' }}>Donasi Ditolak</span>
                                                             ) : (
                                                                 <>
+                                                                    {don.prayer && (
+                                                                        don.prayerStatus === 'APPROVED' ? (
+                                                                            <button
+                                                                                onClick={() => handleUpdateStatus(don.id, 'REJECTED')}
+                                                                                className={styles.editBtn}
+                                                                                title="Sembunyikan Doa"
+                                                                                style={{ background: '#fff1f0', color: '#ef4444' }}
+                                                                            >
+                                                                                <span style={{ fontSize: '0.75rem' }}>Hide Doa</span>
+                                                                            </button>
+                                                                        ) : don.prayerStatus === 'REJECTED' ? (
+                                                                            <button
+                                                                                onClick={() => handleUpdateStatus(don.id, 'APPROVED')}
+                                                                                className={styles.editBtn}
+                                                                                title="Tampilkan Doa"
+                                                                                style={{ background: '#f6ffed', color: '#389e0d' }}
+                                                                            >
+                                                                                <span style={{ fontSize: '0.75rem' }}>Show Doa</span>
+                                                                            </button>
+                                                                        ) : (
+                                                                            <button
+                                                                                onClick={() => handleUpdateStatus(don.id, 'APPROVED')}
+                                                                                className={styles.editBtn}
+                                                                                title="Tampilkan Doa"
+                                                                                style={{ background: '#e6f7ff', color: '#1890ff' }}
+                                                                            >
+                                                                                <span style={{ fontSize: '0.75rem' }}>Approve Doa</span>
+                                                                            </button>
+                                                                        )
+                                                                    )}
                                                                     <button
                                                                         onClick={() => copyWATemplate(don)}
                                                                         className={styles.editBtn}
@@ -589,7 +849,6 @@ function AdminDonorsContent() {
                                                                     >
                                                                         <MessageSquare size={16} />
                                                                     </button>
-                                                                    <span style={{ color: '#ccc', fontSize: '0.8rem', display: 'flex', alignItems: 'center' }}>Selesai</span>
                                                                 </>
                                                             )}
                                                         </div>

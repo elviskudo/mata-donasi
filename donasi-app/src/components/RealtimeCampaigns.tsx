@@ -17,6 +17,7 @@ interface Campaign {
     createdAt: string;
     deadline?: string;
     isLive?: boolean;
+    liveEndsAt?: string;
     _count?: {
         donations: number;
     };
@@ -49,9 +50,30 @@ export default function RealtimeCampaigns() {
                     if (response.success && Array.isArray(response.data)) {
                         // Sort by most recent updates or creation for "Realtime" feel
                         // Assuming the API returns mixed (Zakat + Donation)
-                        // Filter only active LIVE campaigns as requested
-                        const liveCampaigns = response.data.filter((c: Campaign) => c.isLive);
+                        const liveCampaigns = response.data.filter((c: Campaign) => {
+                            if (!c.isLive || !c.liveEndsAt) return false;
 
+                            const now = new Date();
+                            const endsAt = new Date(c.liveEndsAt);
+                            if (now > endsAt) return false;
+
+                            const startedAt = new Date(endsAt.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            const diffMs = now.getTime() - startedAt.getTime();
+                            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                            if (diffDays > 7) return false;
+
+                            const current = Number(c.currentAmount);
+                            const target = Number(c.targetAmount);
+                            const isReached = target > 0 && current >= target;
+
+                            let isExpired = false;
+                            if (c.deadline) {
+                                const diffTime = new Date(c.deadline).getTime() - new Date().getTime();
+                                if (diffTime <= 0) isExpired = true;
+                            }
+
+                            return !isReached && !isExpired;
+                        });
                         const sorted = liveCampaigns.sort((a: Campaign, b: Campaign) =>
                             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
                         );

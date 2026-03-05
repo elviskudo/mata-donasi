@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Share2, ChevronUp, ChevronDown } from 'lucide-react';
 import styles from './DonationActionModal.module.css';
+import Swal from 'sweetalert2';
 
 interface Props {
     isOpen: boolean;
@@ -8,9 +9,10 @@ interface Props {
     onDonate: (amount: number, prayer: string) => void;
     themeColor?: 'amber' | 'emerald';
     title?: string;
+    remainingAmount?: number;
 }
 
-export default function DonationActionModal({ isOpen, onClose, onDonate, themeColor = 'amber', title = 'Donasi' }: Props) {
+export default function DonationActionModal({ isOpen, onClose, onDonate, themeColor = 'amber', title = 'Donasi', remainingAmount }: Props) {
     const [isExpanded, setIsExpanded] = useState(false);
     const [customAmount, setCustomAmount] = useState('');
     const [prayer, setPrayer] = useState('');
@@ -45,15 +47,29 @@ export default function DonationActionModal({ isOpen, onClose, onDonate, themeCo
                         <p className={styles.subtitle}>Nominal donasimu sangat berarti.</p>
 
                         <div className={styles.amountGrid}>
-                            {[30000, 50000, 100000, 200000].map(amt => (
-                                <div
-                                    key={amt}
-                                    className={`${styles.amountChip} ${Number(customAmount) === amt ? styles.selectedChip : ''}`}
-                                    onClick={() => setCustomAmount(amt.toString())}
-                                >
-                                    Rp {amt.toLocaleString('id-ID')}
-                                </div>
-                            ))}
+                            {[30000, 50000, 100000, 200000].map(amt => {
+                                const isTooHigh = remainingAmount !== undefined && amt > remainingAmount;
+                                return (
+                                    <div
+                                        key={amt}
+                                        className={`${styles.amountChip} ${Number(customAmount) === amt ? styles.selectedChip : ''}`}
+                                        onClick={() => {
+                                            if (isTooHigh) {
+                                                Swal.fire({
+                                                    title: 'Nominal Terlalu Besar',
+                                                    text: `Sisa target kampanye ini adalah Rp ${remainingAmount.toLocaleString('id-ID')}. Pilih nominal lain atau isi manual.`,
+                                                    icon: 'info'
+                                                });
+                                                return;
+                                            }
+                                            setCustomAmount(amt.toString());
+                                        }}
+                                        style={isTooHigh ? { background: '#f5f5f5', color: '#ccc', cursor: 'not-allowed', opacity: 0.6 } : {}}
+                                    >
+                                        Rp {amt.toLocaleString('id-ID')}
+                                    </div>
+                                );
+                            })}
                         </div>
 
                         <div className={styles.separator}>
@@ -65,7 +81,22 @@ export default function DonationActionModal({ isOpen, onClose, onDonate, themeCo
                             <input
                                 type="number"
                                 value={customAmount}
-                                onChange={(e) => setCustomAmount(e.target.value)}
+                                onChange={(e) => {
+                                    let val = Number(e.target.value);
+                                    if (remainingAmount !== undefined && val > remainingAmount) {
+                                        val = remainingAmount;
+                                        Swal.fire({
+                                            title: 'Mencapai Target',
+                                            text: `Nominal disesuaikan ke Rp ${remainingAmount.toLocaleString('id-ID')} agar tepat mencapai sisa target.`,
+                                            icon: 'info',
+                                            toast: true,
+                                            position: 'top-end',
+                                            timer: 3000,
+                                            showConfirmButton: false
+                                        });
+                                    }
+                                    setCustomAmount(val > 0 ? val.toString() : '');
+                                }}
                                 className={styles.amountInput}
                                 placeholder="0"
                             />

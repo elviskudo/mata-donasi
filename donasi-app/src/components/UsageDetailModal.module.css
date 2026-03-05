@@ -14,12 +14,27 @@
 .modal {
     background: white;
     width: 600px;
-    max-width: 90%;
+    max-width: 95%;
     max-height: 90vh;
-    border-radius: 20px;
-    overflow-y: auto;
+    border-radius: 24px;
     position: relative;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 .header {
@@ -44,7 +59,26 @@
 }
 
 .content {
-    padding: 30px;
+    padding: 0 30px 20px 30px;
+    flex: 1;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #eee;
+        border-radius: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: #ddd;
+    }
 }
 
 .statusBox {
@@ -209,7 +243,14 @@
     gap: 8px;
     font-size: 12px;
     color: #999;
-    margin-bottom: 15px;
+    margin-bottom: 25px;
+    padding-top: 10px;
+}
+
+.footer {
+    padding: 20px 30px;
+    border-top: 1px solid #f0f0f0;
+    background: white;
 }
 
 .totalCloseBtn {
@@ -258,4 +299,86 @@
     .infoNotes {
         padding: 16px;
     }
+}
+
+.usageHistory {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px dashed #eee;
+}
+
+.historyTitleRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.usageHistory h4 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 0;
+}
+
+.seeAllBtn {
+    background: none;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.seeAllBtn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.usageItemsList {
+    transition: all 0.3s ease-in-out;
+}
+
+.usageItem {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #f1f5f9;
+}
+
+.usageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.usageDate {
+    font-size: 11px;
+    color: #64748b;
+    background: white;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    font-weight: 600;
+}
+
+.usageAmount {
+    font-weight: 800;
+    color: #00BA88;
+    font-size: 14px;
+}
+
+.usagePurpose {
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.5;
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border-left: 3px solid #00BA88;
 }

@@ -1,0 +1,200 @@
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/file-1770943810577-852835587.jpg NotFoundException: Cannot GET /uploads/campaigns/file-1770943810577-852835587.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/avatars/avatar-1770946736110-977926450.jpg NotFoundException: Cannot GET /uploads/avatars/avatar-1770946736110-977926450.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/admin-file-1770339532610-406157581.jpg NotFoundException: Cannot GET /uploads/campaigns/admin-file-1770339532610-406157581.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/admin-file-1770630856762-224562391.jpg NotFoundException: Cannot GET /uploads/campaigns/admin-file-1770630856762-224562391.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot HEAD /uploads/campaigns/file-1770333611155-736311538.jpg NotFoundException: Cannot HEAD /uploads/campaigns/file-1770333611155-736311538.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+error: script "start:dev" was terminated by signal SIGTERM (Polite quit request)
+$ nest start --watch
+[2J[3J[H[[90m5:04:18 AM[0m] Starting compilation in watch mode...
+
+[[90m5:04:26 AM[0m] Found 0 errors. Watching for file changes.
+
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPrismaModule dependencies initialized[39m[38;5;3m +32ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mMulterModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPassportModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mMailerModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigHostModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mJwtModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:27 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +5ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mMailerCoreModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mMailModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mSettingModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mCampaignModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mWalletModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDonationModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAuthModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mUserModule dependencies initialized[39m[38;5;3m +1ms[39m
+Mounting static assets from path: /donasi_uploads_storage
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAppController {/}:[39m[38;5;3m +31ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/, GET} route[39m[38;5;3m +3ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mCampaignController {/campaigns}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns, POST} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/admin/create, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/hero, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/stats, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/:id, GET} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/:id, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/:id/updates, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/:id/delete, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/campaigns/:id/debug-reset-limit, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAuthController {/auth}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/login, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/register, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/google, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/google/callback, GET} route[39m[38;5;3m +3ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/2fa/authenticate, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mWalletController {/wallet}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/wallet/balance, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/wallet/topup, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/wallet/mock-topup, POST} route[39m[38;5;3m +11ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/wallet/transactions, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/wallet/pay, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mSettingController {/settings}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/settings, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/settings, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mUserController {/user}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/profile, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/profile, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/profile/avatar, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/donations, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/security/change-password, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/2fa/generate, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/2fa/turn-on, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/2fa/turn-off, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/admins, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/admin, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/:id/role, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDonationController {/donations}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/my-amens, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/webhook, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/sync-midtrans/:orderId, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/guest, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/:id/verify, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/:id/confirm-mock, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/:id/status, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/:id/prayer, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/prayers, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/:id/invoice, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/donations/:id/amen, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 27  - [39m02/25/2026, 5:04:28 AM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +90ms[39m
+Client connected: v7IWnocMa4UHn63bAAAB

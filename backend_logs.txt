@@ -1,0 +1,200 @@
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/avatars/avatar-1770946736110-977926450.jpg NotFoundException: Cannot GET /uploads/avatars/avatar-1770946736110-977926450.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/admin-file-1770335274553-431196142.jpg NotFoundException: Cannot GET /uploads/campaigns/admin-file-1770335274553-431196142.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/admin-file-1770334677741-392294097.jpg NotFoundException: Cannot GET /uploads/campaigns/admin-file-1770334677741-392294097.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/file-1770333611155-736311538.jpg NotFoundException: Cannot GET /uploads/campaigns/file-1770333611155-736311538.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: Cannot GET /uploads/campaigns/admin-file-1771291172235-301055047.jpg NotFoundException: Cannot GET /uploads/campaigns/admin-file-1771291172235-301055047.jpg
+    at callback (/app/node_modules/@nestjs/core/router/routes-resolver.js:77:32)
+    at <anonymous> (/app/node_modules/@nestjs/core/router/router-proxy.js:9:23)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at urlencodedParser (/app/node_modules/body-parser/lib/types/urlencoded.js:57:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at read (/app/node_modules/body-parser/lib/read.js:53:5)
+    at jsonParser (/app/node_modules/body-parser/lib/types/json.js:88:5)
+    at handleRequest (/app/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/app/node_modules/router/index.js:342:13)
+    at <anonymous> (/app/node_modules/router/index.js:297:9)
+    at next (/app/node_modules/router/index.js:291:5)
+    at error (/app/node_modules/serve-static/index.js:120:7)
+    at emitError (node:events:43:23)
+    at onStatError (/app/node_modules/send/index.js:315:12)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: 
+Invalid `this.prisma.campaign.findUnique()` invocation in
+/app/dist/src/campaign/campaign.service.js:163:53
+
+  160     });
+  161 }
+  162 async findOne(id) {
+→ 163     const campaign = await this.prisma.campaign.findUnique(
+The column `Donation.snapRedirectUrl` does not exist in the current database. PrismaClientKnownRequestError: 
+Invalid `this.prisma.campaign.findUnique()` invocation in
+/app/dist/src/campaign/campaign.service.js:163:53
+
+  160     });
+  161 }
+  162 async findOne(id) {
+→ 163     const campaign = await this.prisma.campaign.findUnique(
+The column `Donation.snapRedirectUrl` does not exist in the current database.
+    at handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7272)
+    at handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at processTicksAndRejections (native:7:39)
+Exception caught by filter: 
+Invalid `this.prisma.campaign.findUnique()` invocation in
+/app/dist/src/campaign/campaign.service.js:163:53
+
+  160     });
+  161 }
+  162 async findOne(id) {
+→ 163     const campaign = await this.prisma.campaign.findUnique(
+The column `Donation.snapRedirectUrl` does not exist in the current database. PrismaClientKnownRequestError: 
+Invalid `this.prisma.campaign.findUnique()` invocation in
+/app/dist/src/campaign/campaign.service.js:163:53
+
+  160     });
+  161 }
+  162 async findOne(id) {
+→ 163     const campaign = await this.prisma.campaign.findUnique(
+The column `Donation.snapRedirectUrl` does not exist in the current database.
+    at handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7272)
+    at handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at processTicksAndRejections (native:7:39)
+Client disconnected: rwQsDrMAzhsFzg6JAAAB
+Client connected: YjSGPJLwatZ84nwlAAAD
+Exception caught by filter: 
+Invalid `this.prisma.campaign.findUnique()` invocation in
+/app/dist/src/campaign/campaign.service.js:163:53
+
+  160     });
+  161 }
+  162 async findOne(id) {
+→ 163     const campaign = await this.prisma.campaign.findUnique(
+The column `Donation.snapRedirectUrl` does not exist in the current database. PrismaClientKnownRequestError: 
+Invalid `this.prisma.campaign.findUnique()` invocation in
+/app/dist/src/campaign/campaign.service.js:163:53
+
+  160     });
+  161 }
+  162 async findOne(id) {
+→ 163     const campaign = await this.prisma.campaign.findUnique(
+The column `Donation.snapRedirectUrl` does not exist in the current database.
+    at handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7272)
+    at handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at processTicksAndRejections (native:7:39)

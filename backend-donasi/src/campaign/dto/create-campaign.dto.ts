@@ -27,16 +27,26 @@ export class CreateCampaignDto {
     categoryDetail?: string;
 
     @IsString()
-    @IsNotEmpty()
-    authorId: string;
+    @IsOptional()
+    authorId?: string;
 
     @IsOptional()
     isLive?: boolean;
 
     @IsOptional()
-    liveEndDate?: string | Date;
+    isLiveRequest?: boolean;
+
+    @IsOptional()
+    liveEndsAt?: string | Date;
 
     @IsOptional()
     @IsString()
     liveMediaUrl?: string;
+
+    @IsOptional()
+    @IsString()
+    location?: string;
+
+    @IsOptional()
+    tags?: string | string[]; // Can be string if sent via FormData or array
 }

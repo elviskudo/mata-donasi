@@ -7,67 +7,112 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// --- USER MANAGEMENT ---
-
 model User {
-  id            String         @id @default(uuid())
-  email         String         @unique
-  password      String
-  name          String
-  role          Role           @default(DONATUR)
-  donations     Donation[]
-  campaigns     Campaign[]     // Untuk Galang Dana yang dibuat user
-  createdAt     DateTime       @default(now())
-  walletBalance Decimal        @default(0)
-  transactions  WalletTransaction[]
+  id                               String              @id @default(uuid())
+  email                            String              @unique
+  password                         String?
+  name                             String
+  role                             Role                @default(DONATUR)
+  createdAt                        DateTime            @default(now())
+  walletBalance                    Decimal             @default(0)
+  googleId                         String?             @unique
+  avatarUrl                        String?
+  isTwoFactorAuthenticationEnabled Boolean             @default(false)
+  twoFactorAuthenticationSecret    String?
+  bankAccount                      String?
+  bankHost                         String?
+  bankName                         String?
+  phoneNumber                      String?
+  frozenBalance                    Decimal             @default(0)
+  otpCode                          String?
+  otpExpiresAt                     DateTime?
+  amens                            Amen[]
+  campaigns                        Campaign[]
+  certificateLogs                  CertificateLog[]
+  donations                        Donation[]
+  savedBanks                       SavedBank[]
+  transactions                     WalletTransaction[]
+  withdrawals                      WithdrawalRequest[]
+}
+
+model SavedBank {
+  id                String   @id @default(uuid())
+  userId            String
+  bankName          String
+  bankAccountNumber String
+  bankAccountName   String
+  createdAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WithdrawalRequest {
+  id                String   @id @default(uuid())
+  userId            String
+  amount            Decimal
+  bankName          String
+  bankAccountNumber String
+  bankAccountName   String
+  status            String   @default("PENDING")
+  adminNotes        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  invoiceNo         String?  @unique
+  user              User     @relation(fields: [userId], references: [id])
 }
 
 model WalletTransaction {
-  id            String   @id @default(uuid())
-  amount        Decimal
-  type          TransactionType
-  description   String?
-  userId        String
-  user          User     @relation(fields: [userId], references: [id])
-  createdAt     DateTime @default(now())
+  id          String          @id @default(uuid())
+  amount      Decimal
+  type        TransactionType
+  description String?
+  userId      String
+  createdAt   DateTime        @default(now())
+  status      String          @default("SUCCESS")
+  user        User            @relation(fields: [userId], references: [id])
 }
-
-enum TransactionType {
-  TOPUP
-  SPENDING
-}
-
-enum Role {
-  DONATUR
-  ADMIN
-  OWNER
-}
-
-// --- CAMPAIGN & GALANG DANA ---
 
 model Campaign {
-  id            String         @id @default(uuid())
-  title         String
-  description   String
-  category      CampaignType   // Bedain Zakat atau Donasi Biasa
-  targetAmount  Decimal
-  currentAmount Decimal        @default(0)
-  deadline      DateTime?
-  status        CampaignStatus @default(PENDING)
-  authorId      String
-  author        User           @relation(fields: [authorId], references: [id])
-  donations     Donation[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @default(now()) @updatedAt
-  imageUrl      String?        // URL Gambar untuk card
-  categoryDetail String?       // Detail kategori (misal: Medis, Pendidikan, dll)
-  
-  // Hero Section Features
-  isFeatured    Boolean        @default(false)
-  isLive        Boolean        @default(false) // Status Live Report
-  liveEndDate   DateTime?      // Kapan live report berakhir (otomatis)
-  liveMediaUrl  String?        // URL untuk konten live report (dari localhost:5555)
-  updates       CampaignUpdate[]
+  id              String           @id @default(uuid())
+  title           String
+  description     String
+  category        CampaignType
+  targetAmount    Decimal
+  currentAmount   Decimal          @default(0)
+  deadline        DateTime?
+  status          CampaignStatus   @default(PENDING)
+  authorId        String
+  createdAt       DateTime         @default(now())
+  imageUrl        String?
+  categoryDetail  String?
+  isFeatured      Boolean          @default(false)
+  updatedAt       DateTime         @default(now()) @updatedAt
+  isLive          Boolean          @default(false)
+  liveMediaUrl    String?
+  liveEndsAt      DateTime?
+  location        String?
+  tags            String[]         @default([])
+  author          User             @relation(fields: [authorId], references: [id])
+  updates         CampaignUpdate[]
+  certificateLogs CertificateLog[]
+  disbursements   Disbursement[]
+  donations       Donation[]
+}
+
+model Disbursement {
+  id                String             @id @default(uuid())
+  campaignId        String
+  amount            Decimal
+  status            DisbursementStatus @default(PENDING)
+  bankName          String?
+  bankAccountName   String?
+  bankAccountNumber String?
+  adminNotes        String?
+  receiptUrl        String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  method            DisbursementMethod @default(BANK_TRANSFER)
+  purpose           String?
+  campaign          Campaign           @relation(fields: [campaignId], references: [id])
 }
 
 model CampaignUpdate {
@@ -76,9 +121,108 @@ model CampaignUpdate {
   content      String
   activityDate DateTime @default(now())
   campaignId   String
-  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
-  videoUrl     String?  // Link video youtube/dkk related to this specific update
+  videoUrl     String?
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model Donation {
+  id              String           @id @default(uuid())
+  amount          Decimal
+  paymentStatus   String           @default("PENDING")
+  userId          String?
+  campaignId      String
+  createdAt       DateTime         @default(now())
+  prayer          String?
+  prayerStatus    String           @default("PENDING")
+  amenCount       Int              @default(0)
+  guestName       String?
+  guestPhone      String?
+  isAnonymous     Boolean          @default(false)
+  snapToken       String?
+  snapRedirectUrl String?
+  guestEmail      String?
+  amens           Amen[]
+  certificateLogs CertificateLog[]
+  campaign        Campaign         @relation(fields: [campaignId], references: [id])
+  user            User?            @relation(fields: [userId], references: [id])
+}
+
+model Amen {
+  id         String   @id @default(uuid())
+  donationId String
+  userId     String
+  createdAt  DateTime @default(now())
+  donation   Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([donationId, userId])
+}
+
+model ZakatCalculatorLog {
+  id           String   @id @default(uuid())
+  totalWealth  Decimal
+  zakatAmount  Decimal
+  zakatType    String
+  calculatedAt DateTime @default(now())
+}
+
+model Setting {
+  id                    String   @id @default("global")
+  siteName              String   @default("MataDonasi")
+  description           String   @default("")
+  email                 String   @default("")
+  phone                 String   @default("")
+  address               String   @default("")
+  logoUrl               String   @default("")
+  midtransServerKey     String   @default("")
+  midtransClientKey     String   @default("")
+  paymentMode           String   @default("sandbox")
+  emailNotif            Boolean  @default(true)
+  waNotif               Boolean  @default(false)
+  primaryColor          String   @default("#00BA88")
+  secondaryColor        String   @default("#1a1a1a")
+  updatedAt             DateTime @updatedAt
+  platformFeePercentage Float    @default(5)
+  waGatewayKey          String   @default("")
+}
+
+model CertificateLog {
+  id             String   @id @default(uuid())
+  userId         String?
+  donationId     String
+  campaignId     String
+  certificateUrl String?
+  type           String
+  sentAt         DateTime @default(now())
+  campaign       Campaign @relation(fields: [campaignId], references: [id])
+  donation       Donation @relation(fields: [donationId], references: [id])
+  user           User?    @relation(fields: [userId], references: [id])
+}
+
+enum DisbursementStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum DisbursementMethod {
+  BANK_TRANSFER
+  WALLET
+}
+
+enum TransactionType {
+  TOPUP
+  SPENDING
+  REFUND
+}
+
+enum Role {
+  DONATUR
+  ADMIN
+  OWNER
+  MANAJEMEN
 }
 
 enum CampaignType {
@@ -92,32 +236,5 @@ enum CampaignStatus {
   ACTIVE
   COMPLETED
   REJECTED
-}
-
-// --- TRANSAKSI DONASI ---
-
-model Donation {
-  id            String   @id @default(uuid())
-  amount        Decimal
-  paymentStatus String   @default("PENDING") // Misal: PENDING, SUCCESS, FAILED
-  userId        String?
-  user          User?    @relation(fields: [userId], references: [id])
-  guestName     String?
-  guestPhone    String?
-  campaignId    String
-  campaign      Campaign @relation(fields: [campaignId], references: [id])
-  prayer        String?
-  prayerStatus  String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  amenCount     Int      @default(0)
-  createdAt     DateTime @default(now())
-}
-
-// --- TOOLS ---
-
-model ZakatCalculatorLog {
-  id            String   @id @default(uuid())
-  totalWealth   Decimal
-  zakatAmount   Decimal
-  zakatType     String   // Misal: Mal, Profesi, Fitrah
-  calculatedAt  DateTime @default(now())
+  WITHDRAWN
 }

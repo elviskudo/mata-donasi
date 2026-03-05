@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import styles from './PrayerWall.module.css';
+import { Toast } from '@/utils/swal';
+import { socket } from '@/utils/socket';
 
 interface Prayer {
     id: string;
@@ -18,6 +20,7 @@ export default function PrayerWall() {
     const [prayers, setPrayers] = useState<Prayer[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [amenedIds, setAmenedIds] = useState<Set<string>>(new Set());
     const itemsPerPage = 3;
 
     const fetchPrayers = async () => {
@@ -25,7 +28,13 @@ export default function PrayerWall() {
             const res = await fetch('http://localhost:3001/donations/prayers');
             if (res.ok) {
                 const data = await res.json();
-                setPrayers(data.data || data);
+                const responseData = data.data || data;
+                const validPrayers = responseData.filter((p: Prayer) =>
+                    p.prayer &&
+                    p.prayer.trim().length > 3 &&
+                    !/^[-\s.'"_]+$/.test(p.prayer) // Filter out simple punctuation/placeholder strings
+                );
+                setPrayers(validPrayers);
             }
         } catch (error) {
             console.error("Failed to fetch prayers", error);
@@ -36,20 +45,71 @@ export default function PrayerWall() {
 
     useEffect(() => {
         fetchPrayers();
+
+        const token = localStorage.getItem('token');
+        if (token) {
+            fetch('http://localhost:3001/donations/my-amens', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+                .then(res => res.ok ? res.json() : [])
+                .then(data => {
+                    const ids = Array.isArray(data) ? data : data.data || [];
+                    setAmenedIds(new Set(ids));
+                })
+                .catch(err => console.error("Failed to fetch user amens:", err));
+        }
+    }, []);
+
+    useEffect(() => {
+        const handleAmenUpdate = ({ donationId, amenCount }: { donationId: string, amenCount: number }) => {
+            setPrayers(prev => prev.map(p =>
+                p.id === donationId ? { ...p, amenCount } : p
+            ));
+        };
+
+        socket.on('amenUpdate', handleAmenUpdate);
+
+        return () => {
+            socket.off('amenUpdate', handleAmenUpdate);
+        };
     }, []);
 
     const handleAmen = async (id: string) => {
-        try {
-            // Optimistic update
-            setPrayers(prev => prev.map(p =>
-                p.id === id ? { ...p, amenCount: p.amenCount + 1 } : p
-            ));
-
-            await fetch(`http://localhost:3001/donations/${id}/amen`, {
-                method: 'PATCH'
+        const token = localStorage.getItem('token');
+        if (!token) {
+            Toast.fire({
+                icon: 'info',
+                title: 'Silakan login untuk mengaminkan doa'
             });
+            return;
+        }
+
+        try {
+            const res = await fetch(`http://localhost:3001/donations/${id}/amen`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.ok) {
+                const response = await res.json();
+                const actualData = response.data; // Handles the TransformInterceptor wrapper
+                if (actualData.action === 'added') {
+                    setAmenedIds(prev => new Set([...prev, id]));
+                } else {
+                    setAmenedIds(prev => {
+                        const next = new Set(prev);
+                        next.delete(id);
+                        return next;
+                    });
+                }
+                setPrayers(prev => prev.map(p =>
+                    p.id === id ? { ...p, amenCount: actualData.amenCount } : p
+                ));
+            } else if (res.status === 401) {
+                Toast.fire({ icon: 'error', title: 'Sesi berakhir, silakan login kembali' });
+            }
         } catch (error) {
-            console.error("Failed to increment amen", error);
+            console.error("Failed to toggle amen", error);
         }
     };
 
@@ -122,9 +182,12 @@ export default function PrayerWall() {
                                     </div>
                                     <p className={styles.quote}>"{p.prayer}"</p>
                                     <div className={styles.separator}></div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                        <button className={styles.aminBtn} onClick={() => handleAmen(p.id)}>
-                                            <span className={styles.handsIcon}>🙏</span> Aamiinkan
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                        <button
+                                            className={`${styles.aminBtn} ${amenedIds.has(p.id) ? styles.aminBtnActive : ''}`}
+                                            onClick={() => handleAmen(p.id)}
+                                        >
+                                            {amenedIds.has(p.id) ? 'Amin Terkirim' : 'Aminkan'}
                                         </button>
                                         {p.amenCount > 0 && (
                                             <div className={styles.amenBadge}>

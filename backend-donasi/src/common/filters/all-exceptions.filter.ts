@@ -10,7 +10,11 @@ import { Response } from 'express';
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
     catch(exception: any, host: ArgumentsHost) {
-        console.error('Exception caught by filter:', exception);
+        if (exception instanceof Error) {
+            console.error('Exception caught by filter:', exception.message, exception.stack);
+        } else {
+            console.error('Exception caught by filter (raw):', JSON.stringify(exception, null, 2));
+        }
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
         const request = ctx.getRequest<any>();

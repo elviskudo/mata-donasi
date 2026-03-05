@@ -75,7 +75,7 @@
 .resultAmount {
     font-size: 24px;
     font-weight: 800;
-    color: var(--primary-dark);
+    color: #059669;
 }
 
 .niatContainer {
@@ -83,7 +83,7 @@
     padding: 16px;
     border-radius: var(--radius-md);
     margin-bottom: 24px;
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid #10B981;
 }
 
 .niatTitle {
@@ -109,7 +109,7 @@
 
 .payBtn {
     width: 100%;
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    background: linear-gradient(135deg, #10B981, #059669);
     color: white;
     padding: 16px;
     border: none;

@@ -102,3 +102,40 @@
 .loginBtn:active {
     transform: scale(0.98);
 }
+.navDetails {
+    margin-bottom: 0.5rem;
+}
+
+.navCategory {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #666;
+    font-weight: 700;
+    margin: 1.5rem 1rem 0.5rem;
+    cursor: pointer;
+    list-style: none; /* Hide default arrow */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+}
+
+.navCategory::-webkit-details-marker {
+    display: none;
+}
+
+.navCategory svg {
+    transition: transform 0.3s ease;
+}
+
+.navDetails[open] .navCategory svg {
+    transform: rotate(180deg);
+}
+
+.navGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: 0.5rem;
+}

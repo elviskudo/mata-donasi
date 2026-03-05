@@ -6,6 +6,7 @@ import CampaignSection from '@/components/CampaignSection';
 import RealtimeCampaigns from '@/components/RealtimeCampaigns';
 import WhyUs from '@/components/WhyUs';
 import PrayerWall from '@/components/PrayerWall';
+import DoaTicker from '@/components/DoaTicker';
 import Footer from '@/components/Footer';
 
 import styles from './page.module.css';
@@ -21,6 +22,7 @@ export default function Home() {
       <RealtimeCampaigns />
       <WhyUs />
       <PrayerWall />
+      <DoaTicker />
       <Footer />
     </main>
   );
